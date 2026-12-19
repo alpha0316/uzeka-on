@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ShaderFill, type Shader } from '@figma/expressive-components';
 import { setup, render, manifest } from './shaders/liquidMetal';
 
@@ -17,6 +17,27 @@ const liquidMetal: Shader = {
     exposure: 1, contrastAmt: 1.2, saturation: 1
   }
 };
+
+// ShaderFill observes its canvas with 'device-pixel-content-box'. Safari has no
+// such box and throws, which would unmount the whole app. Retry with the default box.
+function patchResizeObserver() {
+  if (typeof ResizeObserver === 'undefined' || typeof ResizeObserverEntry === 'undefined' ||
+      'devicePixelContentBoxSize' in ResizeObserverEntry.prototype) return;
+  const observe = ResizeObserver.prototype.observe;
+  ResizeObserver.prototype.observe = function (target, options) {
+    return options?.box === 'device-pixel-content-box'
+      ? observe.call(this, target)
+      : observe.call(this, target, options);
+  };
+}
+patchResizeObserver();
+
+// The shader is decoration: if it fails, keep the static background behind it.
+class ShaderBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 export function LiquidMetalBackground() {
   const ref = useRef<HTMLDivElement>(null);
@@ -40,8 +61,10 @@ export function LiquidMetalBackground() {
 
   return (
     <div className="liquid-metal-background" ref={ref} aria-hidden="true">
-      <ShaderFill shader={liquidMetal} width={size.width} height={size.height}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+      <ShaderBoundary>
+        <ShaderFill shader={liquidMetal} width={size.width} height={size.height}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+      </ShaderBoundary>
     </div>
   );
 }
