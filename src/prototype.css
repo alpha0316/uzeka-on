@@ -2118,3 +2118,72 @@ img.workspace-hero-board{display:block;width:100%;height:auto;border:1px solid r
   .uz-pend{opacity:1}
   .uz-rise{animation:none}
 }
+
+/* ── Dashboard on small screens — the stacked-card pattern ──
+   One column of full-width rounded cards, a compact sticky bar, and a
+   two-column metric grid with hairlines. 860px is where this prototype
+   already swaps the sidebar for the hamburger, so the layout changes
+   on the same line as the navigation. */
+@media(max-width:860px){
+  .dash .dmain{min-height:0}
+
+  /* bar: hamburger · page name · bell · create. The long date and the
+     search pill don't earn their width here. */
+  .dbar{position:sticky;top:0;z-index:30;height:auto;gap:10px;padding:10px 14px;
+    background:#fff;border-bottom:1px solid var(--border-hard)}
+  .dmenu{flex-shrink:0;align-items:center;justify-content:center;width:36px;height:36px;
+    border:1px solid var(--border-hard);border-radius:50%;color:var(--ink)}
+  .active-breadcrumb{flex:1;min-width:0;display:block;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;font-size:17px;line-height:36px}
+  .active-breadcrumb strong{font-size:17px;font-weight:600;color:var(--ink)}
+  .active-breadcrumb time,.active-breadcrumb>span{display:none}
+  .dbar-tools{flex-shrink:0;gap:8px}
+  .dsearch,.dbar-tools .overview-help:not(.dbell){display:none}
+  .overview-create{width:36px;height:36px;min-width:0;padding:0;border-radius:50%;
+    justify-content:center;font-size:0}
+  .overview-create .overview-icon{width:18px;height:18px}
+
+  .active-dashboard{padding:14px;gap:14px}
+  .od-intro{flex-wrap:wrap;gap:8px}
+
+  /* metrics: a single card, two columns, hairlines between the cells.
+     These carry .active-dashboard because the desktop rules do — without it
+     they lose on specificity and nothing moves. */
+  .active-dashboard .od-metrics{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;
+    background:#fafafa;border-radius:16px;overflow:hidden}
+  .active-dashboard .od-metrics>div{padding:14px 16px;min-width:0}
+  .active-dashboard .od-metrics>div:not(:last-child)::after{content:none}  /* the desktop dashes */
+  .active-dashboard .od-metrics>div:nth-child(odd){border-right:1px solid rgba(0,0,0,.07)}
+  .active-dashboard .od-metrics>div:not(:last-child){border-bottom:1px solid rgba(0,0,0,.07)}
+  .active-dashboard .od-metrics>div:last-child:nth-child(odd){grid-column:1/-1;border-right:0}
+  /* the 5-across strip drops its outer padding so the row sits flush to the
+     card edges — in a two-column grid that just knocks the first cell 16px
+     out of line with the ones beneath it */
+  .active-dashboard .od-metrics>div:first-child{padding-left:16px}
+  .active-dashboard .od-metrics>div:last-child{padding-right:16px}
+  /* the meter was sitting directly on the VIP row */
+  .active-dashboard .od-performance>.od-card:last-child .od-segments{margin:12px 0}
+  .active-dashboard .od-metrics>div>span{text-transform:uppercase;letter-spacing:.04em;
+    font-size:11px;line-height:1.3}
+  .active-dashboard .od-metrics .od-mv{font-size:22px}
+
+}
+
+/* On a phone the orders table keeps only who and what state — the rest
+   would be a sideways scroll nobody finds. */
+@media(max-width:600px){
+  .od-operations .orders-scroll{overflow-x:visible}
+  .od-operations table{width:100%;min-width:0}
+  .purchaser-table th:not(:first-child):not(:nth-child(6)),
+  .purchaser-table td:not(:first-child):not(:nth-child(6)){display:none}
+}
+
+/* Three cards abreast need roughly 350px each. Below 1024 — where the
+   sidebar is still taking 272px — they stack instead. This is what the
+   earlier .od-performance rule at this breakpoint intended; it was losing
+   to the .active-dashboard version, so it never applied. */
+@media(max-width:1024px){
+  .active-dashboard .od-performance{grid-template-columns:1fr;gap:14px;height:auto}
+  .active-dashboard .od-card{height:auto;min-height:0}
+  .active-dashboard .od-chart>svg{width:100%;margin:0}
+}
