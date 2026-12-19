@@ -1,0 +1,21 @@
+{
+  "name": "uzeka-on-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "sync:html": "node scripts/sync-standalone.mjs"
+  },
+  "dependencies": {
+    "@figma/expressive-components": "^0.2.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "vite": "^6.0.0"
+  }
+}
