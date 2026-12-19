@@ -123,9 +123,20 @@
   border-right:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
 .cc-d{font-variant-numeric:tabular-nums}
 .cc-c{width:0;height:0;border:4px solid transparent;border-top-color:var(--ink-4);margin-top:3px}
-.cc-list{position:absolute;left:0;right:0;top:calc(100% - 20px);z-index:40;list-style:none;
+/* the panel now clears the field instead of riding over it */
+.cc-pop{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:40;
   background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
-  box-shadow:0 16px 38px rgba(0,0,0,.14);max-height:252px;overflow-y:auto;padding:6px}
+  box-shadow:0 16px 38px rgba(0,0,0,.14);overflow:hidden}
+.cc-search{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cc-pill{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.cc-pill>svg{flex-shrink:0;color:var(--ink-4)}
+.cc-pill input{flex:1;min-width:0;padding:0;border:0;outline:0;background:transparent;
+  font:inherit;font-size:13.5px;color:var(--ink)}
+.cc-clear{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:18px;height:18px;
+  border-radius:50%;background:var(--white-bg);color:var(--ink-4);font-size:14px;line-height:1}
+.cc-cancel{display:none}
+.cc-list{list-style:none;max-height:236px;overflow-y:auto;padding:6px}
+.cc-none{padding:16px 10px;font-size:13px;color:var(--ink-4);text-align:center}
 .cc-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:9px;
   font-size:13.5px;text-align:left;color:var(--ink-2)}
 .cc-item .flag{flex-shrink:0}
@@ -2065,4 +2076,45 @@ img.workspace-hero-board{display:block;width:100%;height:auto;border:1px solid r
   .split[data-screen="create"] .mark,
   .split[data-screen="role"] .mark,
   .split[data-screen="org"] .mark{display:none}
+}
+
+/* Country picker on phones — a full-screen light sheet, Revolut's shape:
+   search pill + Cancel above a single rounded card of rows. Phones only:
+   from 601px up (tablets included) the dropdown is the better fit, and 600
+   is the phone cutoff the rest of this sheet already uses. */
+@media(max-width:600px){
+  .cc-pop{position:fixed;inset:0;z-index:300;border:0;border-radius:0;box-shadow:none;
+    background:#f2f2f7;display:flex;flex-direction:column;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  .cc-search{gap:10px;padding:0 0 12px;border-bottom:0}
+  .cc-pill{height:42px;padding:0 12px;border-radius:12px;background:#e6e6eb}
+  .cc-pill input{font-size:16px}
+  .cc-cancel{display:block;flex-shrink:0;padding:0 2px;background:none;color:#007aff;font-size:16px}
+  .cc-list{flex:1;max-height:none;background:#fff;border-radius:16px;padding:0}
+  .cc-item{position:relative;padding:13px 16px;border-radius:0;font-size:16px;gap:14px;color:var(--ink)}
+  /* min-width:auto would let the wide flag glyph stretch the box to 56px;
+     pinned to a square, overflow:hidden crops it to Revolut's circle */
+  .cc-item .flag{width:28px!important;height:28px!important;min-width:0!important;font-size:30px!important}
+  .cc-item span{order:-1;min-width:56px;font-size:16px}
+  .cc-item b{font-weight:400}
+  /* :hover sticks after a tap on touch, shading a row the finger passed over */
+  .cc-item:hover{background:transparent}
+  .cc-item.on,.cc-item.on:hover{background:#f5f5f7}
+  .cc-item.on b{font-weight:600}
+  .cc-pop li+li .cc-item::before{content:'';position:absolute;left:58px;right:0;top:0;
+    height:1px;background:rgba(0,0,0,.07)}
+  .cc-none{padding:22px 16px;font-size:15px}
+}
+
+/* Gentle entrance — on open and on scroll-in. Opacity and an 8px lift only,
+   so nothing reflows and the shader panels stay cheap to paint. */
+@keyframes uz-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.uz-pend{opacity:0}
+/* no will-change here: it makes the element a containing block for
+   position:fixed children, which pinned the country sheet inside the form */
+.uz-rise{animation:uz-rise .46s cubic-bezier(.22,.61,.36,1) both;
+  animation-delay:calc(var(--i,0) * 45ms)}
+@media(prefers-reduced-motion:reduce){
+  .uz-pend{opacity:1}
+  .uz-rise{animation:none}
 }

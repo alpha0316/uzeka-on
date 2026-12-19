@@ -173,6 +173,10 @@ const T = {
     cont: 'Continue', checking: 'Checking…',
     legal: ['By signing up you agree to the Uzeka ', 'Privacy Policy', ' and ', 'Terms of Use', '.'],
     or: 'or', haveAcct: 'Already have an account?', login: 'Login',
+    ccSearch: 'Search country / region', cancel: 'Cancel', ccNone: 'No country matches that',
+    loginTitle: 'Welcome Back', loginSub: 'Sign in to your Uzeka ON workspace.',
+    loginCodeSub: 'Signing you in. We sent a code to ',
+    noAcct: 'New to Uzeka ON?', signupLink: 'Create an account',
 
     nf: {
       titleE: 'No Uzeka account for this email',
@@ -299,6 +303,10 @@ const T = {
     cont: 'Continuar', checking: 'A verificar…',
     legal: ['Ao criar conta, concorda com a ', 'Política de Privacidade', ' e os ', 'Termos de Uso', ' do Uzeka.'],
     or: 'ou', haveAcct: 'Já tem conta?', login: 'Entrar',
+    ccSearch: 'Procurar país / região', cancel: 'Cancelar', ccNone: 'Nenhum país corresponde',
+    loginTitle: 'Bem-vindo De Volta', loginSub: 'Entre no seu espaço Uzeka ON.',
+    loginCodeSub: 'A entrar na sua conta. Enviámos um código para ',
+    noAcct: 'Novo no Uzeka ON?', signupLink: 'Criar conta',
 
     nf: {
       titleE: 'Nenhuma conta Uzeka com este email',
@@ -1008,6 +1016,28 @@ function PhoneField({ t, id, cc, setCc, val, setVal, bad, autoFocus, inputRef, o
   const own = useRef(null);
   const inp = inputRef || own;
   const sel = byIso(cc);
+  const [q, setQ] = useState('');
+  const sq = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setQ('');
+    /* if the entrance is still running overhead, end it now: a filling
+       animation would make that ancestor the sheet's containing block */
+    for (let n = wrap.current; n; n = n.parentElement) n.classList.remove('uz-rise');
+    const id = setTimeout(() => sq.current && sq.current.focus(), 40);
+    /* the phone sheet covers the page, so the page behind it must not scroll */
+    const sheet = window.matchMedia('(max-width:767px)').matches;
+    const prev = document.body.style.overflow;
+    if (sheet) document.body.style.overflow = 'hidden';
+    return () => { clearTimeout(id); if (sheet) document.body.style.overflow = prev; };
+  }, [open]);
+
+  /* match either language's name, or the dial code with or without its + */
+  const plain = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const key = plain(q.trim().replace(/^\+/, ''));
+  const hits = !key ? COUNTRIES : COUNTRIES.filter(c =>
+    plain(c[2]).includes(key) || plain(c[3]).includes(key) || c[4].slice(1).startsWith(key));
 
   useEffect(() => {
     if (!open) return;
@@ -1045,26 +1075,43 @@ function PhoneField({ t, id, cc, setCc, val, setVal, bad, autoFocus, inputRef, o
       </div>
 
       {open && (
-        <ul className="cc-list" role="listbox" aria-label={t.country}>
-          {COUNTRIES.map(c => (
-            <li key={c[0] + c[4]}>
-              <button type="button" role="option" aria-selected={c[0] === cc}
-                className={'cc-item' + (c[0] === cc ? ' on' : '')}
-                onClick={() => {
-                  setCc(c[0]); setOpen(false);
-                  setTimeout(() => inp.current && inp.current.focus(), 0);
-                }}>
-                <Flag iso={c[0]} size={18} /><b>{c[t.ci]}</b><span>{c[4]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="cc-pop" role="dialog" aria-label={t.country}>
+          <div className="cc-search">
+            <div className="cc-pill">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.6" />
+                <path d="M11 11l3 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+              <input ref={sq} value={q} inputMode="search" enterKeyHint="search"
+                placeholder={t.ccSearch} aria-label={t.ccSearch}
+                onChange={e => setQ(e.target.value)} />
+              {q && <button type="button" className="cc-clear" aria-label={t.cancel}
+                onClick={() => { setQ(''); sq.current && sq.current.focus(); }}>×</button>}
+            </div>
+            <button type="button" className="cc-cancel" onClick={() => setOpen(false)}>{t.cancel}</button>
+          </div>
+          <ul className="cc-list" role="listbox" aria-label={t.country}>
+            {hits.map(c => (
+              <li key={c[0] + c[4]}>
+                <button type="button" role="option" aria-selected={c[0] === cc}
+                  className={'cc-item' + (c[0] === cc ? ' on' : '')}
+                  onClick={() => {
+                    setCc(c[0]); setOpen(false);
+                    setTimeout(() => inp.current && inp.current.focus(), 0);
+                  }}>
+                  <Flag iso={c[0]} size={18} /><b>{c[t.ci]}</b><span>{c[4]}</span>
+                </button>
+              </li>
+            ))}
+            {!hits.length && <li className="cc-none">{t.ccNone}</li>}
+          </ul>
+        </div>
       )}
     </div>
   );
 }
 
-function SignIn({ t, onNext }) {
+function SignIn({ t, onNext, onLogin }) {
   const [mode, setMode] = useState('phone');   /* phone first; the OR row alternates */
   const [val, setVal] = useState('');
   const [cc, setCc] = useState(DEFAULT_CC);
@@ -1172,7 +1219,7 @@ function SignIn({ t, onNext }) {
         {t.legal[0]}<a href="#privacy" onClick={e => e.preventDefault()}>{t.legal[1]}</a>
         {t.legal[2]}<a href="#terms" onClick={e => e.preventDefault()}>{t.legal[3]}</a>{t.legal[4]}
       </p>
-      <p className="tail">{t.haveAcct} <a onClick={e => e.preventDefault()}>{t.login}</a></p>
+      <p className="tail">{t.haveAcct} <a href="#login" onClick={e => { e.preventDefault(); onLogin && onLogin(); }}>{t.login}</a></p>
     </form>
   );
 }
@@ -1242,7 +1289,7 @@ function Modal({ title, body, cta, mark, extra, actions, size, children, onClose
   );
 }
 
-function Confirm({ t, contact, isNew, onNext, onBack }) {
+function Confirm({ t, contact, isNew, onNext, onBack, login }) {
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [left, setLeft] = useState(0);
   const [bad, setBad] = useState(false);
@@ -1294,8 +1341,8 @@ function Confirm({ t, contact, isNew, onNext, onBack }) {
     }}>
       <Mark t={t} brand />
       <h1 className="h1">{t.confirmTitle}</h1>
-      <p className="sub">{isNew || !contact ? t.confirmSubNew : t.confirmSub}<b>{mask(contact)}.</b></p>
-      <Steps n={2} t={t} />
+      <p className="sub">{login ? t.loginCodeSub : isNew || !contact ? t.confirmSubNew : t.confirmSub}<b>{mask(contact)}.</b></p>
+      {!login && <Steps n={2} t={t} />}
 
       <div className="code">
         {digits.map((d, i) => (
@@ -1914,6 +1961,77 @@ function Workspace({ t, lang, variant = 'new' }) {
    5 · FLOW — step ↔ panel mapping
    ═══════════════════════════════════════════════════════════ */
 
+/* Returning organiser: identifier -> code -> straight into the workspace.
+   No step bar — signing in isn't onboarding. */
+function Login({ t, onNext, onSignup }) {
+  const [mode, setMode] = useState('phone');
+  const [val, setVal] = useState('');
+  const [cc, setCc] = useState(DEFAULT_CC);
+  const [err, setErr] = useState(false);
+  const [stage, setStage] = useState('idle');
+  const inp = useRef(null);
+  const timer = useRef(null);
+
+  const p = mode === 'phone' ? parsePhone(val, cc) : null;
+  const value = mode === 'phone' ? e164(p.cc, p.nat) : val.trim();
+  const ok = mode === 'phone' ? phoneOk(p.cc, p.nat) : isEmail(val);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const edit = v => { setVal(v); setErr(false); setStage('idle'); clearTimeout(timer.current); };
+
+  const submit = e => {
+    e.preventDefault();
+    if (stage === 'checking') return;
+    if (!ok) { setErr(true); return; }
+    setStage('checking');
+    timer.current = setTimeout(() => onNext(value), 700);
+  };
+
+  return (
+    <form className="form" onSubmit={submit} noValidate>
+      <Mark t={t} brand />
+      <h1 className="h1">{t.loginTitle}</h1>
+      <p className="sub">{t.loginSub}</p>
+
+      <div className="group" style={{ marginTop: 24 }}>
+        <label className="lab" htmlFor="loginid">{mode === 'phone' ? t.phoneLabel || t.phone : t.email}</label>
+        {mode === 'phone' ? (
+          <PhoneField t={t} id="loginid" cc={cc} setCc={c => { setCc(c); edit(val); }}
+            val={val} setVal={edit} bad={err} inputRef={inp} />
+        ) : (
+          <div className={'fld' + (err ? ' bad' : '')}>
+            <Mail />
+            <input id="loginid" value={val} autoFocus ref={inp} inputMode="email" enterKeyHint="go"
+              autoComplete="email" placeholder={t.emailPh} aria-invalid={err} aria-label={t.email}
+              onChange={e => edit(e.target.value)} />
+          </div>
+        )}
+        <div className="help">{mode === 'phone' ? t.phoneHelp : t.emailHelp}</div>
+        {err && <div className="err" role="alert">{mode === 'phone' ? t.invalidP : t.invalid}</div>}
+      </div>
+
+      <button className="btn" type="submit" disabled={!val || stage === 'checking'}>
+        {stage === 'checking' ? <><i className="spin" />{t.checking}</> : t.cont}
+      </button>
+
+      <div className="or">{t.or}</div>
+
+      <button className="btn-2" type="button" style={{ marginTop: 0 }}
+        onClick={() => { setMode(mode === 'phone' ? 'email' : 'phone'); edit(''); }}>
+        {mode === 'phone' ? <Mail /> : <Phone />}
+        {mode === 'phone' ? t.withEmail : t.withPhone}
+      </button>
+
+      <p className="tail">{t.noAcct} <a href="#signup" onClick={e => { e.preventDefault(); onSignup(); }}>{t.signupLink}</a></p>
+    </form>
+  );
+}
+
+const LOGIN_STEPS = [
+  { id: 'login',     label: 'Login',      panel: 'proof' },
+  { id: 'loginCode', label: 'Login code', panel: 'verifyPhoto' }
+];
+
 const STEPS = [
   { id: 'signin',  label: 'Sign in',        panel: 'proof' },
   { id: 'confirm', label: 'Confirm code',   panel: 'verifyPhoto' },
@@ -1922,20 +2040,35 @@ const STEPS = [
   { id: 'org',     label: 'Organisation',   panel: 'account' }
 ];
 
-function Flow({ lang, screen, setScreen }) {
+function Flow({ lang, screen, setScreen, onEnter }) {
   const t = T[lang];
   const [acct, setAcct] = useState({ name: '', contact: '', email: '', phone: '', role: '', org: '', slug: '', isNew: false });
   const [done, setDone] = useState(false);
   const set = patch => setAcct(a => ({ ...a, ...patch }));
   useEffect(() => { setDone(false); }, [screen]);
 
-  const step = STEPS.find(s => s.id === screen) || STEPS[0];
+  /* account ready — hold the confirmation long enough to read, then open the
+     new organiser's workspace (the empty dashboard, not the active one) */
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => onEnter && onEnter('dash'), 1100);
+    return () => clearTimeout(id);
+  }, [done]);
+
+  const step = STEPS.concat(LOGIN_STEPS).find(s => s.id === screen) || STEPS[0];
+  /* login reuses the sign-in ramp and loginCode the confirm ramp, so the
+     type and spacing stay identical to the frames */
+  const skin = screen === 'login' ? 'signin' : screen === 'loginCode' ? 'confirm' : screen;
 
   return (
-    <div className="split" data-screen={screen}>
+    <div className="split" data-screen={skin}>
       <div className="side">
-        {screen === 'signin' && <SignIn t={t}
+        {screen === 'signin' && <SignIn t={t} onLogin={() => setScreen('login')}
           onNext={(v, isNew) => { set({ contact: v, isNew: !!isNew }); setScreen('confirm'); }} />}
+        {screen === 'login' && <Login t={t} onSignup={() => setScreen('signin')}
+          onNext={v => { set({ contact: v }); setScreen('loginCode'); }} />}
+        {screen === 'loginCode' && <Confirm t={t} login contact={acct.contact}
+          onNext={() => onEnter && onEnter('active')} onBack={() => setScreen('login')} />}
         {screen === 'confirm' && <Confirm t={t} contact={acct.contact} isNew={acct.isNew}
           onNext={() => setScreen('create')} onBack={() => setScreen('signin')} />}
         {screen === 'create' && <CreateAccount t={t} acct={acct} set={set}
@@ -1944,8 +2077,8 @@ function Flow({ lang, screen, setScreen }) {
           onNext={() => setScreen('org')} onBack={() => setScreen('create')} />}
         {screen === 'org' && <Org t={t} acct={acct} set={set} done={done}
           onDone={() => setDone(true)} onBack={() => setScreen('role')} />}
-        {screen === 'confirm' || screen === 'create' || screen === 'role' || screen === 'org' ? <div className="foot verify-foot">Powered by <span><img src={screen === 'org' ? orgFooterMark : verifyFooterMark} alt="" width="16" height="16" /> <u>Uzeka</u></span></div> :
-          screen === 'signin' ? <div className="foot signin-foot">Powered by <img src={footerMark} alt="" width="16" height="16" /> <span>Uzeka</span></div> :
+        {screen === 'confirm' || screen === 'create' || screen === 'role' || screen === 'org' || screen === 'loginCode' ? <div className="foot verify-foot">Powered by <span><img src={screen === 'org' ? orgFooterMark : verifyFooterMark} alt="" width="16" height="16" /> <u>Uzeka</u></span></div> :
+          screen === 'signin' || screen === 'login' ? <div className="foot signin-foot">Powered by <img src={footerMark} alt="" width="16" height="16" /> <span>Uzeka</span></div> :
           <div className="foot">{t.foot}</div>}
       </div>
       <Panel kind={step.panel} t={t} acct={acct} lang={lang} />
@@ -2414,10 +2547,133 @@ function Notes() {
    7 · SHELL
    ═══════════════════════════════════════════════════════════ */
 
+/* A gentle entrance: components fade up when a screen opens, and again as
+   they scroll into view. One observer, rebuilt whenever the screen changes.
+   Anything already carrying a transform is left alone — the centred modal
+   and the drifting hero art position themselves that way. */
+const REVEAL = [
+  '.form > *', '.panel', '.dbar', '.active-dashboard > *', '.od-card',
+  '.od-metrics > *', '.ov-row', '.rec-item', '.doc > *', '.dmain > *'
+].join(', ');
+
+/* Screens you arrive at. Mid-flow steps are deliberately left out: you are
+   already looking at the form, and animating it on every Continue reads as
+   lag rather than polish. */
+const REVEAL_ON = new Set(['signin', 'login']);
+
+function useGentleReveal(key, enabled) {
+  useEffect(() => {
+    if (!enabled) return;
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let obs = null;
+    let onScroll = null;
+    let frame = 0;
+    const touched = [];
+    const waiting = new Set();
+
+    /* The class comes off the moment it finishes. A filling animation counts
+       as a transform for layout even at its 'none' end state, which makes the
+       element a containing block and traps position:fixed children inside it
+       — that pinned the country sheet to the form column. */
+    const rise = el => {
+      el.classList.add('uz-rise');
+      const done = () => {
+        el.classList.remove('uz-rise');
+        el.style.removeProperty('--i');
+      };
+      el.addEventListener('animationend', done, { once: true });
+      setTimeout(done, 1200);                     /* in case it never runs */
+    };
+
+    const show = el => {
+      if (!waiting.delete(el)) return;
+      el.style.setProperty('--i', 0);             /* scrolled in: no stagger */
+      el.classList.remove('uz-pend');
+      rise(el);
+      if (obs) obs.unobserve(el);
+    };
+
+    const id = setTimeout(() => {
+      const nodes = Array.from(document.querySelectorAll(REVEAL)).filter(el =>
+        !el.closest('.mdl') && !el.closest('.cc-pop') &&
+        getComputedStyle(el).transform === 'none');
+      if (!nodes.length) return;
+
+      const fold = window.innerHeight;
+      let seen = 0;
+
+      /* Only hide what scrolling can actually bring back. In a pane that clips
+         rather than scrolls, a hidden element would never return. */
+      const reachable = el => {
+        if (document.documentElement.scrollHeight > fold + 4) return true;
+        for (let n = el.parentElement; n; n = n.parentElement) {
+          const o = getComputedStyle(n).overflowY;
+          if (/auto|scroll/.test(o) && n.scrollHeight > n.clientHeight + 4) return true;
+        }
+        return false;
+      };
+      obs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) show(e.target); });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+
+      nodes.forEach(el => {
+        touched.push(el);
+        el.classList.remove('uz-rise');
+        if (el.getBoundingClientRect().top < fold * 0.95 || !reachable(el)) {
+          /* on screen already — stagger it as part of the page opening */
+          el.style.setProperty('--i', Math.min(seen++, 7));
+          void el.offsetWidth;                    /* restart the animation */
+          rise(el);
+        } else {
+          el.classList.add('uz-pend');
+          waiting.add(el);
+          obs.observe(el);
+        }
+      });
+
+      /* A jump — End, a fast flick, an anchor — can carry an element clean
+         past the viewport without its ratio ever leaving 0, so the observer
+         never fires and it would stay blank. Sweep anything already above
+         the fold on scroll; the set only ever shrinks. */
+      onScroll = () => {
+        if (frame || !waiting.size) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const h = window.innerHeight;
+          const d = document.documentElement;
+          /* at the end of the scroll nothing can come any closer, so flush */
+          const end = window.scrollY + h >= d.scrollHeight - 2;
+          Array.from(waiting).forEach(el => {
+            if (end || el.getBoundingClientRect().top < h) show(el);
+          });
+          if (!waiting.size) window.removeEventListener('scroll', onScroll, true);
+        });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    }, 60);
+
+    return () => {
+      clearTimeout(id);
+      if (frame) cancelAnimationFrame(frame);
+      if (obs) obs.disconnect();
+      if (onScroll) window.removeEventListener('scroll', onScroll, true);
+      touched.forEach(el => {
+        el.classList.remove('uz-rise', 'uz-pend');
+        el.style.removeProperty('--i');
+      });
+    };
+  }, [key, enabled]);
+}
+
 function App() {
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState('pt');   /* Angola first — EN is the switch */
   const [screen, setScreen] = useState('signin');
   const [tab, setTab] = useState('flow');
+  useGentleReveal(tab + ':' + screen + ':' + lang,
+    tab === 'dash' || tab === 'active' || tab === 'notes' ||
+    (tab === 'flow' && REVEAL_ON.has(screen)));
 
   return (
     <>
@@ -2425,6 +2681,10 @@ function App() {
         <span className="rev-b">UZEKA ON · DYNAMIC PANEL</span>
         <div className="rev-g">
           {STEPS.map(s => (
+            <button key={s.id} className={'rt' + (tab === 'flow' && screen === s.id ? ' on' : '')}
+              onClick={() => { setTab('flow'); setScreen(s.id); }}>{s.label}</button>
+          ))}
+          {LOGIN_STEPS.map(s => (
             <button key={s.id} className={'rt' + (tab === 'flow' && screen === s.id ? ' on' : '')}
               onClick={() => { setTab('flow'); setScreen(s.id); }}>{s.label}</button>
           ))}
@@ -2438,7 +2698,8 @@ function App() {
           </span>
         </div>
       </div>
-      {tab === 'flow' && <Flow lang={lang} screen={screen} setScreen={setScreen} />}
+      {tab === 'flow' && <Flow lang={lang} screen={screen} setScreen={setScreen}
+        onEnter={where => setTab(where)} />}
       {tab === 'dash' && <Workspace t={T[lang]} lang={lang} />}
       {tab === 'active' && <Workspace key="active" t={T[lang]} lang={lang} variant="active" />}
       {tab === 'notes' && <Notes />}
