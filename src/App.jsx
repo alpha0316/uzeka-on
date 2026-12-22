@@ -1,3 +1,4 @@
+import EventsPage, {EventLink} from './EventsPage';
 import CreateEvent from './CreateEvent';
 import { LiquidMetalBackground } from './LiquidMetalBackground';
 import welcomeMobile from './assets/welcome/event-mobile.png';
@@ -2013,7 +2014,14 @@ function Workspace({ t, lang, variant = 'new' }) {
     setSetupStep(null);
     setActive(Math.min(setupStep + 1, 3));
   };
-  const go = id => { setNav(id); setShow(false); };
+  const [eventId, setEventId] = useState(null);
+  const go = (id, selected = null) => {
+    setEventId(selected);
+    setNav(id);
+    setShow(false);
+    window.scrollTo(0,0);
+  };
+  const eventList = nav === 'events' && (isActive || work.event || work.created?.length);
   useEffect(() => {
     if (!orgOpen && !show) return;
     const away = e => { if (orgWrap.current && !orgWrap.current.contains(e.target)) setOrgOpen(false); };
@@ -2042,7 +2050,7 @@ function Workspace({ t, lang, variant = 'new' }) {
             </button>
             {orgOpen && <ul className="osw-menu" role="listbox" aria-label={d.switch}>
               {ORGS.map(o => <li key={o.id}><button className={'osw-row' + (o.id === orgId ? ' on' : '')} role="option" aria-selected={o.id === orgId}
-                onClick={() => { setOrgId(o.id); setOrgOpen(false); orgBtn.current?.focus(); }}>
+                onClick={() => { setEventId(null); setOrgId(o.id); setOrgOpen(false); orgBtn.current?.focus(); }}>
                 <span className="osw-av" style={{ background: o.color }}>{o.name[0]}</span>
                 <span className="osw-t"><span className="osw-n">{o.name}</span><span className="osw-s">{d.roles[o.role]}</span></span><span className="osw-radio" />
               </button></li>)}
@@ -2075,9 +2083,9 @@ function Workspace({ t, lang, variant = 'new' }) {
               <span>{work.event.name|| (pt?'Evento sem título':'Untitled event')}</span>
               <small>{pt?'Rascunho':'Draft'}</small>
             </button>}
-            {(work.created||[]).map(e=><WorkspaceEvent key={e.id} event={e} pt={pt} onClick={()=>go('events')}/>)}
+            {(work.created||[]).slice(0,3).map(e=><WorkspaceEvent key={e.id} event={e} pt={pt} onClick={()=>go('events',e.id)}/>)}
             {isActive && [ACTIVE_EVENTS[0], ACTIVE_EVENTS[2], ACTIVE_EVENTS[1]].map(e =>
-              <RecentEventItem key={e.id} event={e} thumbnail={eventThumbnails[e.id]} pt={pt} onClick={() => go('events')}
+              <RecentEventItem key={e.id} event={e} thumbnail={eventThumbnails[e.id]} pt={pt} onClick={() => go('events',e.id)}
                statusIcon={<EventState state={e.days < 0 ? 'done' : e.days === 0 ? 'live' : 'soon'} pt={pt} />} />)}
           </div> : <>
             <OverviewFolder />
@@ -2093,21 +2101,23 @@ function Workspace({ t, lang, variant = 'new' }) {
         </div></div>
       </aside>
       <main className="dmain">
-        <header className="dbar">
+        {!(eventList && eventId) && <header className="dbar">
           <button className="dmenu" onClick={() => setShow(true)} aria-label={d.menu}><Ic width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" /></Ic></button>
-          {isActive && nav === 'home' ? <div className="active-breadcrumb"><strong>{copy.overview}</strong><span>·</span><time>{new Date().toLocaleDateString(pt ? 'pt-AO' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</time></div> : <h2>{nav === 'settings' ? d.settings : allItems.find(i => i[0] === nav)?.[2]}</h2>}
+          {isActive && (nav === 'home' || nav === 'events') ? <div className="active-breadcrumb"><strong>{nav === 'events' ? d.events : copy.overview}</strong><span>·</span><time>{new Date().toLocaleDateString(pt ? 'pt-AO' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</time></div> : <h2>{nav === 'settings' ? d.settings : allItems.find(i => i[0] === nav)?.[2]}</h2>}
           <div className="dbar-tools">
             <button className="dsearch" type="button" aria-label={d.search} onClick={() => setDialog(d.search)}>
               <OverviewIcon name="imgVuesaxLinearSearchNormal" /><span>{d.search}</span><kbd>⌘K</kbd>
             </button>
             <button className="overview-help" aria-label={pt ? 'Ajuda' : 'Help'} onClick={() => setDialog(pt ? 'Ajuda' : 'Help')}>?</button>
             <button className="overview-help dbell" type="button" aria-label={d.alerts} onClick={() => setDialog(d.alerts)}><OverviewIcon name="imgVuesaxLinearNotificationBing" /></button>
-            {!['events', 'team'].includes(nav) && <button className="overview-create" disabled={!EVENT_CREATION_ENABLED} onClick={startEvent}><OverviewIcon name="imgVuesaxLinearAdd" />{copy.actions[0]}</button>}
+            {nav !== 'team' && <button className="overview-create" disabled={!EVENT_CREATION_ENABLED} onClick={startEvent}><OverviewIcon name="imgVuesaxLinearAdd" />{copy.actions[0]}</button>}
           </div>
-        </header>
-        {isActive && ['home', 'orders'].includes(nav) ? <ActiveDashboard pt={pt} mode={nav} onNavigate={go} Modal={Modal} /> :
-        ['events', 'team'].includes(nav) ? null :
-        nav === 'home' ? <section className="setup-content">
+        </header>}
+        {eventList ? <EventsPage key={orgId} pt={pt} active={isActive} work={work} update={updateWork}
+          selected={eventId} open={id=>go('events',id)} resume={startEvent} organization={org.name}/> :
+        isActive && ['home', 'orders'].includes(nav) ? <ActiveDashboard pt={pt} mode={nav} onNavigate={go} Modal={Modal} /> :
+        nav === 'team' ? null :
+        nav === 'home' || nav === 'events' ? <section className="setup-content">
           <div className="setup-intro"><h1>{copy.welcome}</h1><p>{copy.intro}</p></div>
           <div className="setup-caption"><span>{copy.explore} <strong>Uzeka ON</strong></span><span>{active + 1} / 4</span></div>
           <div className="setup-card">
@@ -2135,7 +2145,7 @@ function Workspace({ t, lang, variant = 'new' }) {
       {wiz && <CreateEvent lang={lang} organization={org.name} organizationId={orgId} onClose={() => setWiz(false)}
         onSaveDraft={event => updateWork({ event, tickets: event.tickets || [], published: false })}
         onCreated={event => {
-          const created=[{...event,id:Date.now()},...(work.created||[])].slice(0,3);
+          const created=[{...event,id:Date.now()},...(work.created||[])];
           updateWork({event,created,tickets:event.tickets,published:false});
         }}
         onComplete={event => {
@@ -2943,6 +2953,7 @@ function App() {
     tab === 'dash' || tab === 'active' || tab === 'notes' ||
     (tab === 'flow' && REVEAL_ON.has(screen)));
 
+  if (location.hash.startsWith("#event/")) return <EventLink id={location.hash.slice(7)} />;
   return (
     <>
       <PrototypeGuide lang={lang} setLang={setLang} tab={tab} screen={screen}

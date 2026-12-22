@@ -33,7 +33,7 @@ export default function MobileEventPreview({event,tickets=[],organization,pt}) {
  <div className="mep-date"><span>{valid?date.toLocaleDateString(locale,{month:'short'}):tr('Month','Mês')}</span><strong>{valid?date.getDate():'00'}</strong></div>
  <div className="mep-dots">{Array.from({length:images.length||4},(_,i)=><button key={i} type="button" disabled={!images.length} aria-label={tr('Image','Imagem')+' '+(i+1)} aria-pressed={i===photo} onClick={()=>setPhoto(i)}/>)}</div>
  </div>
- <div className="mep-details"><div className="mep-chips"><span>{event.status==='setup-complete'?tr('Set up','Configurado'):tr('Draft','Rascunho')}</span><span>{tr('By','Por')} <b>{organization}</b></span></div>
+ <div className="mep-details"><div className="mep-chips"><span>{event.previewStatus||(event.status==='setup-complete'?tr('Set up','Configurado'):tr('Draft','Rascunho'))}</span><span>{tr('By','Por')} <b>{organization}</b></span></div>
  <section><h4>{tr('Date And Time','Data e hora')}</h4><p className="mep-meta"><Icon name="imgClockDuotone"/>{when}</p></section>
  <section><h4>{tr('Location','Localização')}</h4><p className="mep-meta"><Icon name="imgMapPinLineDuotone"/>{location||venue}</p><div className="mep-map">{location&&event.venueMode==='physical'&&<a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(location)} target="_blank" rel="noreferrer">{tr('Open in Maps','Abrir no Maps')} ↗</a>}</div></section>
  <section><h4>{tr('Event Description','Descrição do evento')}</h4><p className="mep-description">{event.description||tr('No description added yet.','Ainda não foi adicionada uma descrição.')}</p></section>
