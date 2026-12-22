@@ -3,7 +3,7 @@ import { build } from 'esbuild';
 
 const read = path => readFile(path, 'utf8');
 const result = await build({
-  entryPoints: ['src/LiquidMetalBackground.tsx'],
+  entryPoints: ['src/standaloneRuntime.jsx'], loader: { '.svg': 'dataurl', '.png': 'dataurl' },
   bundle: true, write: false, format: 'iife', globalName: 'UzekaLiquidMetal',
   platform: 'browser', target: 'es2020', minify: true,
   plugins: [{
@@ -33,7 +33,7 @@ const assets = {
   orgPatternA: 'org-pattern-a.svg', orgPatternB: 'org-pattern-b.svg', orgPatternC: 'org-pattern-c.svg',
   orgVerify: 'org-verify.svg', orgTag: 'org-tag.svg', orgCalendar: 'org-calendar.svg', orgSettings: 'org-settings.svg'
 };
-let prefix = 'const {useState,useEffect,useRef,useMemo} = React;\nconst {LiquidMetalBackground} = UzekaLiquidMetal;\nconst {createPortal} = ReactDOM;\n';
+let prefix = 'const {useState,useEffect,useRef,useMemo} = React;\nconst {LiquidMetalBackground,CreateEvent} = UzekaLiquidMetal;\nconst {createPortal} = ReactDOM;\n';
 for (const [name, asset] of Object.entries(assets)) {
   const mime = asset.endsWith('.png') ? 'image/png' : 'image/svg+xml';
   const data = (await readFile('src/assets/' + asset)).toString('base64');

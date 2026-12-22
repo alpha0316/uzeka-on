@@ -1,3 +1,4 @@
+import CreateEvent from './CreateEvent';
 import { LiquidMetalBackground } from './LiquidMetalBackground';
 import welcomeMobile from './assets/welcome/event-mobile.png';
 import ActiveDashboard from './ActiveDashboard';
@@ -40,6 +41,18 @@ import orgFooterMark from './assets/org-mark.svg';
    generous radii, artwork kept inside ~20 of the 24 so weights match. */
 const Ic = p => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
   strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} {...p} />;
+const NavWallet = p => <Ic {...p}><rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="M3 10.5h18" /><circle cx="16.8" cy="14.5" r="1.2" /></Ic>;
+const NavTasks = p => <Ic {...p}><path d="M10 7h10M10 12h10M10 17h10" /><path d="m3.5 6.6 1.3 1.3 2.2-2.4M3.5 11.6l1.3 1.3 2.2-2.4M3.5 16.6l1.3 1.3 2.2-2.4" /></Ic>;
+const NavTruck = p => <Ic {...p}><path d="M3 7h10v9.5H3z" /><path d="M13 11h4l3 3.2v2.3h-7z" /><circle cx="7" cy="18" r="1.7" /><circle cx="17" cy="18" r="1.7" /></Ic>;
+const NavLayers = p => <Ic {...p}><path d="m12 3.5 8.5 4.5L12 12.5 3.5 8z" /><path d="m3.5 12.5 8.5 4.5 8.5-4.5" /></Ic>;
+const NavStore = p => <Ic {...p}><path d="M4.5 9.5h15V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19z" /><path d="M3.5 9.5 5 4.5h14l1.5 5" /><path d="M9.5 20.5v-6h5v6" /></Ic>;
+const NavBag = p => <Ic {...p}><path d="M5.5 7.5h13l1 13h-15z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /></Ic>;
+const NavReceipt = p => <Ic {...p}><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3z" /><path d="M9.5 8.5h5M9.5 12.5h5" /></Ic>;
+const NavTag = p => <Ic {...p}><path d="M11.4 3.5H20.5v9.1l-8.8 8.8a1.5 1.5 0 0 1-2.1 0l-7-7a1.5 1.5 0 0 1 0-2.1z" /><circle cx="16.4" cy="7.6" r="1.3" /></Ic>;
+const NavTicket = p => <Ic {...p}><path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h14a1.5 1.5 0 0 1 1.5 1.5v1.6a2 2 0 0 0 0 3.8v1.6A1.5 1.5 0 0 1 19 17H5a1.5 1.5 0 0 1-1.5-1.5v-1.6a2 2 0 0 0 0-3.8z" /><path d="M14 7.5v9" /></Ic>;
+const NavGift = p => <Ic {...p}><rect x="3.5" y="8.5" width="17" height="4.5" rx="1" /><path d="M5 13h14v6.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5z" /><path d="M12 8.5v12.5" /><path d="M12 8.5S9.6 3.8 7.6 5.1 10 8.5 12 8.5zM12 8.5s2.4-4.7 4.4-3.4S14 8.5 12 8.5z" /></Ic>;
+const NavChevron = p => <Ic {...p} width="14" height="14"><path d="m9 6 6 6-6 6" /></Ic>;
+
 const Mail = p => <Ic {...p}><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></Ic>;
 const Phone = p => <Ic {...p}><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></Ic>;
 const User = p => <Ic {...p}><circle cx="12" cy="8.5" r="3.6" /><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" /></Ic>;
@@ -274,7 +287,7 @@ const T = {
       title: 'New event',
       sub: 'It lives on Uzeka — on sale or by invitation — and here with the guests, the door and the budget.',
       step: (n, tot) => `Step ${n} of ${tot}`,
-      steps: ['Type', 'Event', 'When', 'Where', 'Tickets', 'Page', 'Budget', 'Cash', 'Review'],
+      steps: ['Type', 'Event', 'When', 'Where', 'Tickets', 'Page', 'Publish'],
       q: 'What kind of event is this?',
       types: [
         ['Gala, conference, dinner', 'By invitation', 'A private event: only the people you invite get in.'],
@@ -400,7 +413,7 @@ const T = {
       title: 'Novo evento',
       sub: 'Fica no Uzeka — à venda ou por convite — e aqui com os convidados, a porta e o orçamento.',
       step: (n, tot) => `Passo ${n} de ${tot}`,
-      steps: ['Tipo', 'Evento', 'Quando', 'Onde', 'Bilhetes', 'Página', 'Orçamento', 'Caixa', 'Rever'],
+      steps: ['Tipo', 'Evento', 'Quando', 'Onde', 'Bilhetes', 'Página', 'Publicar'],
       q: 'Como é este evento?',
       types: [
         ['Gala, conferência, jantar', 'Por convite', 'Um evento privado: só entra quem convidar.'],
@@ -1568,26 +1581,51 @@ const ORGS = [
 ];
 
 function NewEvent({ t, onClose, onComplete, lang = 'en' }) {
-  const [pick, setPick] = useState(2);
-  const [details, setDetails] = useState(false);
-  const [name, setName] = useState('');
-  const [date, setDate] = useState('');
-  const [venue, setVenue] = useState('');
   const pt = lang === 'pt';
-  if (details && onComplete) return (
-    <Modal key="event-details" size="wide" onClose={onClose}>
-      <div className="wz-h"><h2 id="mdl-t">{pt ? 'Detalhes do evento' : 'Event details'}</h2>
-        <button className="wz-x" onClick={onClose} aria-label={t.close}>×</button></div>
-      <div className="wz-n">{t.wz.step(2, 2)} · {t.wz.steps[1]}</div>
-      <form className="overview-form" onSubmit={e => { e.preventDefault(); onComplete({ name: name.trim(), date, venue: venue.trim(), type: pick }); }}>
-        <label>{pt ? 'Nome do evento' : 'Event name'}<input data-auto required value={name} onChange={e => setName(e.target.value)} /></label>
-        <label>{pt ? 'Data' : 'Date'}<input required type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
-        <label>{pt ? 'Local' : 'Venue'}<input required value={venue} onChange={e => setVenue(e.target.value)} /></label>
-        <div className="overview-form-actions"><button type="button" onClick={() => setDetails(false)}>{pt ? 'Voltar' : 'Back'}</button>
-          <button className="overview-create" type="submit">{pt ? 'Guardar rascunho' : 'Save draft'}</button></div>
-      </form>
-    </Modal>
-  );          /* their screenshot opens on "Both" */
+  const [at, setAt] = useState(0);
+  const [pick, setPick] = useState(2);
+  const [f, setF] = useState({
+    name: '', tagline: '', category: '', desc: '', client: false, clientName: '',
+    date: '', start: '', end: '', doors: '',
+    venue: '', city: '', address: '', cap: '',
+    headline: '', sub: '', colour: '#0088ff', cover: false
+  });
+  const [tix, setTix] = useState([{ name: '', price: '', qty: '' }]);
+  const set = (k, v) => setF(o => ({ ...o, [k]: v }));
+  const setTx = (i, k, v) => setTix(l => l.map((r, j) => j === i ? { ...r, [k]: v } : r));
+
+  /* type 0 is invitation-only, so it has nothing to sell */
+  const ticketed = pick !== 0;
+  const ids = ['type', 'event', 'when', 'where'].concat(ticketed ? ['tickets'] : [], ['page', 'publish']);
+  const id = ids[Math.min(at, ids.length - 1)];
+  const L = { type: t.wz.steps[0], event: t.wz.steps[1], when: t.wz.steps[2], where: t.wz.steps[3],
+    tickets: t.wz.steps[4], page: t.wz.steps[5], publish: t.wz.steps[6] };
+
+  const hasTicket = tix.some(x => x.name.trim() && x.price !== '' && x.qty !== '');
+  const done = {
+    type: true,
+    event: !!f.name.trim(),
+    when: !!f.date && !!f.start,
+    where: !!f.venue.trim() && !!f.city.trim(),
+    tickets: !ticketed || hasTicket,
+    page: !!(f.cover || f.colour),
+    publish: true
+  };
+  /* what stops it going live, as opposed to what stops it being saved */
+  const gates = [
+    [pt ? 'Nome, data e local' : 'Name, date and venue', done.event && done.when && done.where],
+    [pt ? 'Pelo menos um tipo de bilhete' : 'At least one ticket type', !ticketed || hasTicket],
+    [pt ? 'Capa ou cor de marca' : 'Cover or brand colour', done.page],
+    [pt ? 'Conta de recebimento' : 'Payout account', false],
+    ...(f.client ? [[pt ? 'Aprovação do cliente' : 'Client approval', false]] : [])
+  ];
+  const canDraft = !!f.name.trim();
+  const finish = () => onComplete
+    ? onComplete({ name: f.name.trim(), date: f.date, venue: f.venue.trim(), type: pick })
+    : onClose();
+
+  const Opt = () => <em className="wz-opt">{pt ? 'opcional' : 'optional'}</em>;
+
   return (
     <Modal size="wide" onClose={onClose}>
       <div className="wz-h">
@@ -1596,32 +1634,123 @@ function NewEvent({ t, onClose, onComplete, lang = 'en' }) {
           <Ic width="20" height="20"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></Ic>
         </button>
       </div>
-      <p className="wz-s">{t.wz.sub}</p>
 
-      <div className="wz-n">{t.wz.step(1, onComplete ? 2 : t.wz.steps.length)} · {t.wz.steps[0]}</div>
+      <div className="wz-n">{t.wz.step(at + 1, ids.length)} · {L[id]}</div>
       <div className="wz-steps">
-        {(onComplete ? t.wz.steps.slice(0, 2) : t.wz.steps).map((label, i) => (
-          <div key={label} className={'wz-st' + (i === 0 ? ' on' : '')}>
-            <i>{i + 1}</i>{label}
-          </div>
-        ))}
+        {ids.map((k, i) => <div key={k} className={'wz-st' + (i === at ? ' on' : i < at ? ' ok' : '')}>
+          <i>{i + 1}</i>{L[k]}</div>)}
       </div>
 
-      <div className="wz-q">{t.wz.q}</div>
-      <div className="wz-cards" role="radiogroup" aria-label={t.wz.q}>
-        {t.wz.types.map(([pv, name, desc], i) => (
-          <button type="button" key={name} role="radio" aria-checked={pick === i}
-            className={'wz-c' + (pick === i ? ' on' : '')} onClick={() => setPick(i)}>
-            {/* the preview block previews the look of that kind of event */}
-            <span className={'wz-pv ' + NEW_EVENT_LOOK[i]}>{pv}</span>
-            <span className="wz-r"><i />{name}</span>
-            <span className="wz-d">{desc}</span>
-          </button>
-        ))}
-      </div>
+      {id === 'type' && <>
+        <div className="wz-q">{t.wz.q}</div>
+        <div className="wz-cards" role="radiogroup" aria-label={t.wz.q}>
+          {t.wz.types.map(([pv, name, desc], i) => (
+            <button type="button" key={name} role="radio" aria-checked={pick === i}
+              className={'wz-c' + (pick === i ? ' on' : '')} onClick={() => setPick(i)}>
+              <span className={'wz-pv ' + NEW_EVENT_LOOK[i]}>{pv}</span>
+              <span className="wz-r"><i />{name}</span>
+              <span className="wz-d">{desc}</span>
+            </button>
+          ))}
+        </div>
+        <div className="wz-sub">{pt ? 'Começar a partir de' : 'Start from'} <Opt /></div>
+        <div className="wz-sw">
+          {[pt ? 'Em branco' : 'Blank', pt ? 'Evento anterior' : 'A past event',
+            pt ? 'Modelo' : 'Template', 'Excel'].map((x, i) =>
+            <button key={x} type="button" className={'wz-pill' + (i === 0 ? ' on' : '')}>{x}</button>)}
+        </div>
+        <div className="wz-hint">{t.wz.hint}</div>
+      </>}
 
-      <div className="wz-hint">{t.wz.hint}</div>
-      <div className="wz-f"><button className="btn" type="button" onClick={() => onComplete ? setDetails(true) : onClose()}>{t.cont}</button></div>
+      {id === 'event' && <div className="wz-grid">
+        <label className="wz-full">{pt ? 'Nome do evento' : 'Event name'} <b className="wz-req">*</b>
+          <input autoFocus value={f.name} onChange={e => set('name', e.target.value)} /></label>
+        <label>{pt ? 'Slogan' : 'Tagline'} <Opt />
+          <input value={f.tagline} onChange={e => set('tagline', e.target.value)} /></label>
+        <label>{pt ? 'Categoria' : 'Category'} <Opt />
+          <input value={f.category} onChange={e => set('category', e.target.value)} /></label>
+        <label className="wz-full">{pt ? 'Descrição' : 'Description'} <Opt />
+          <textarea rows="3" value={f.desc} onChange={e => set('desc', e.target.value)} /></label>
+        <label className="wz-full wz-chk">
+          <input type="checkbox" checked={f.client} onChange={e => set('client', e.target.checked)} />
+          <span>{pt ? 'Estou a produzir este evento para um cliente' : 'I am producing this event for a client'} <Opt /></span>
+        </label>
+        {f.client && <label className="wz-full">{pt ? 'Cliente' : 'Client'} <Opt />
+          <input value={f.clientName} onChange={e => set('clientName', e.target.value)} /></label>}
+      </div>}
+
+      {id === 'when' && <div className="wz-grid">
+        <label>{pt ? 'Data' : 'Date'} <b className="wz-req">*</b>
+          <input type="date" value={f.date} onChange={e => set('date', e.target.value)} /></label>
+        <label>{pt ? 'Hora de início' : 'Start time'} <b className="wz-req">*</b>
+          <input type="time" value={f.start} onChange={e => set('start', e.target.value)} /></label>
+        <label>{pt ? 'Fim' : 'Ends'} <Opt />
+          <input type="time" value={f.end} onChange={e => set('end', e.target.value)} /></label>
+        <label>{pt ? 'Abertura de portas' : 'Doors open'} <Opt />
+          <input type="time" value={f.doors} onChange={e => set('doors', e.target.value)} /></label>
+      </div>}
+
+      {id === 'where' && <div className="wz-grid">
+        <label>{pt ? 'Local' : 'Venue'} <b className="wz-req">*</b>
+          <input value={f.venue} onChange={e => set('venue', e.target.value)} /></label>
+        <label>{pt ? 'Cidade' : 'City'} <b className="wz-req">*</b>
+          <input value={f.city} onChange={e => set('city', e.target.value)} /></label>
+        <label className="wz-full">{pt ? 'Morada' : 'Address'} <Opt />
+          <input value={f.address} onChange={e => set('address', e.target.value)} /></label>
+        <label>{pt ? 'Lotação' : 'Capacity'} <Opt />
+          <input type="number" min="0" value={f.cap} onChange={e => set('cap', e.target.value)} /></label>
+      </div>}
+
+      {id === 'tickets' && <>
+        <div className="wz-sub">{pt ? 'Tipos de bilhete' : 'Ticket types'} <b className="wz-req">*</b></div>
+        {tix.map((r, i) => <div className="wz-tix" key={i}>
+          <label>{pt ? 'Nome' : 'Name'}<input value={r.name} onChange={e => setTx(i, 'name', e.target.value)} /></label>
+          <label>{pt ? 'Preço' : 'Price'}<input type="number" min="0" value={r.price} onChange={e => setTx(i, 'price', e.target.value)} /></label>
+          <label>{pt ? 'Qtd.' : 'Qty'}<input type="number" min="0" value={r.qty} onChange={e => setTx(i, 'qty', e.target.value)} /></label>
+          <button type="button" className="wz-del" aria-label={pt ? 'Remover' : 'Remove'}
+            disabled={tix.length === 1} onClick={() => setTix(l => l.filter((_, j) => j !== i))}>×</button>
+        </div>)}
+        <button type="button" className="wz-pill" onClick={() => setTix(l => l.concat({ name: '', price: '', qty: '' }))}>
+          + {pt ? 'Outro tipo' : 'Another type'}</button>
+        {f.cap && tix.reduce((n, r) => n + (+r.qty || 0), 0) > +f.cap &&
+          <div className="wz-warn">{pt ? 'Os bilhetes excedem a lotação do local.' : 'Tickets exceed the venue capacity.'}</div>}
+        <div className="wz-hint">{pt ? 'Níveis, códigos promocionais e janelas de venda ficam para o separador Bilhetes.'
+          : 'Tiers, promo codes and sale windows live on the Tickets tab.'}</div>
+      </>}
+
+      {id === 'page' && <div className="wz-grid">
+        <label className="wz-full wz-chk">
+          <input type="checkbox" checked={f.cover} onChange={e => set('cover', e.target.checked)} />
+          <span>{pt ? 'Imagem de capa carregada' : 'Cover image uploaded'} <Opt /></span>
+        </label>
+        <label>{pt ? 'Cor de marca' : 'Brand colour'}
+          <input type="color" value={f.colour} onChange={e => set('colour', e.target.value)} /></label>
+        <label>{pt ? 'Título da capa' : 'Cover headline'} <Opt />
+          <input value={f.headline} onChange={e => set('headline', e.target.value)} /></label>
+        <label className="wz-full">{pt ? 'Subtítulo' : 'Cover subtext'} <Opt />
+          <input value={f.sub} onChange={e => set('sub', e.target.value)} /></label>
+        <div className="wz-hint wz-full">{pt ? 'Galeria, alinhamento e FAQ ficam para o separador Página.'
+          : 'Gallery, line-up and FAQ live on the Page tab.'}</div>
+      </div>}
+
+      {id === 'publish' && <>
+        <div className="wz-sub">{pt ? 'Antes de publicar' : 'Before it can go live'}</div>
+        {gates.map(([label, ok2]) => <div className={'wz-gate' + (ok2 ? ' ok' : '')} key={label}>
+          <i />{label}</div>)}
+        <div className="wz-hint">{pt
+          ? 'Pode guardar o rascunho agora e tratar do resto nos separadores do evento — orçamento, fornecedores, serviços, equipa.'
+          : 'You can save the draft now and do the rest on the event’s own tabs — budget, suppliers, services, team.'}</div>
+      </>}
+
+      <div className="wz-f">
+        {at > 0 && <button className="btn-2" type="button" onClick={() => setAt(at - 1)}>{pt ? 'Voltar' : 'Back'}</button>}
+        {canDraft && id !== 'publish' &&
+          <button className="btn-2" type="button" onClick={finish}>{pt ? 'Guardar rascunho' : 'Save draft'}</button>}
+        <button className="btn" type="button" disabled={!done[id]}
+          onClick={() => id === 'publish' ? finish() : setAt(at + 1)}>
+          {id === 'publish' ? (pt ? 'Guardar rascunho' : 'Save draft') : t.cont}
+        </button>
+      </div>
     </Modal>
   );
 }
@@ -1787,7 +1916,20 @@ function ActiveOverview({ pt, mode, draft, onCreate, initialSelection, onClearSe
   </section>;
 }
 
-const EVENT_CREATION_ENABLED = false;
+const EVENT_CREATION_ENABLED = true;   /* the create-event wizard is wired up now */
+
+function WorkspaceEvent({event,pt,onClick}){
+  const now=Date.now();
+  const stamp=(date,time)=>Date.parse(date+'T'+time+':00+01:00');
+  const start=stamp(event.date,event.start);
+  const last=event.extraDates?.at(-1)?.date || event.date;
+  const end=stamp(event.endDate||last,event.end||'23:59');
+  const days=now>end?-1:now<start?1:0;
+  const capacity=Number(event.capacity)||event.tickets.reduce((total,t)=>total+Number(t.qty||0)*Number(t.participants||1),0);
+  return <RecentEventItem event={{name:event.name,date:event.date,days,capacity,sold:0}}
+    thumbnail={event.cover||event.gallery?.[0]||overviewAssets.imgCalendarDotsDuotone}
+    statusIcon={<EventState state={days<0?'done':days?'soon':'live'} pt={pt}/>} pt={pt} onClick={onClick}/>;
+}
 
 function Workspace({ t, lang, variant = 'new' }) {
   const isActive = variant === 'active';
@@ -1829,16 +1971,39 @@ function Workspace({ t, lang, variant = 'new' }) {
     explore: 'Explore', steps: ['Criar um Evento', 'Configurar Bilhetes', 'Convidar a Equipa', 'Configurar Método de Pagamento'],
     desc: ['Defina o nome, a data e o local do seu evento.', 'Crie tipos de bilhete e defina o preço e a quantidade disponível.', 'Convide membros da equipa para ajudar a gerir o evento.', 'Publique o evento para o disponibilizar no Uzeka.'],
     actions: ['Criar Evento', 'Configurar Bilhetes', 'Convidar Membro', 'Configurar Pagamento'],
-    empty: 'Ainda não criou eventos.', first: 'Criar o Primeiro Evento', org: 'ORGANIZAÇÃO', recent: 'EVENTOS RECENTES', workspace: 'ESPAÇO'
+    empty: 'Ainda não criou eventos.', first: 'Criar o Primeiro Evento', org: 'ORGANIZAÇÃO', recent: 'EVENTOS RECENTES', workspace: 'ESPAÇO',
+    gPlan: 'PLANEAMENTO', gMarket: 'MERCADO', gFinance: 'FINANÇAS', gTickets: 'BILHETES',
+    budgets: 'Orçamentos', tasks: 'Tarefas', suppliers: 'Fornecedores', templates: 'Modelos',
+    services: 'Serviços', purchases: 'Compras', expenses: 'Despesas', charges: 'Encargos',
+    holders: 'Clientes', offers: 'Ofertas'
   } : {
     overview: 'Overview', welcome: 'Welcome, Prince 👋',
     intro: 'Get your first event ready on Uzeka. Create the event, set up tickets and bring your team on board.',
     explore: 'Explore', steps: ['Create an Event', 'Set Up Tickets', 'Invite Your Team', 'Set Up Payment Method'],
     desc: ['Add your event name, date and venue to create a draft.', 'Set ticket types, prices and quantities for your event.', 'Invite team members to help manage your event.', 'Choose how you want to receive your Uzeka settlements.'],
     actions: ['Create Event', 'Set Up Tickets', 'Invite Team Member', 'Set Up Payment Method'],
-    empty: 'You have not created any events yet.', first: 'Create Your First Event', org: 'ORGANIZATION', recent: 'RECENT EVENTS', workspace: 'WORKSPACE'
+    empty: 'You have not created any events yet.', first: 'Create Your First Event', org: 'ORGANIZATION', recent: 'RECENT EVENTS', workspace: 'WORKSPACE',
+    gPlan: 'PLANNING', gMarket: 'MARKETPLACE', gFinance: 'FINANCE', gTickets: 'TICKETS',
+    budgets: 'Budgets', tasks: 'Tasks', suppliers: 'Suppliers', templates: 'Templates',
+    services: 'Services', purchases: 'Purchases', expenses: 'Expenses', charges: 'Charges',
+    holders: 'Customers', offers: 'Offers'
   };
   const items = [['home', 'imgVuesaxBoldHome', copy.overview], ['events', 'imgCalendarDotsDuotone', d.events], ['team', 'imgUsersThreeDuotone', d.team]];
+
+  /* The feature set is too long for one flat list, so everything past the
+     top three sits in collapsible groups. */
+  const groups = [
+    ['plan', copy.gPlan, [['budgets', 'navimgNotebookDuotone', copy.budgets], ['tasks', 'navimgListChecksDuotone', copy.tasks],
+      ['suppliers', 'navimgUsersFourDuotone', copy.suppliers], ['templates', 'navimgFilesDuotone', copy.templates]]],
+    ['market', copy.gMarket, [['services', 'navimgFolderOpenDuotone', copy.services], ['purchases', 'navimgChecksDuotone', copy.purchases]]],
+    ['finance', copy.gFinance, [['expenses', 'navimgChartDonutDuotone', copy.expenses], ['charges', 'navimgTableDuotone', copy.charges]]],
+    ['tickets', copy.gTickets, [['holders', 'navimgUsersDuotone', copy.holders], ['offers', 'navimgGiftDuotone', copy.offers]]]
+  ];
+  /* every id the nav can reach, so the page title always resolves */
+  const allItems = items.concat(groups.flatMap(g => g[2].map(i => [i[0], null, i[2]])));
+  const groupOf = id => (groups.find(g => g[2].some(i => i[0] === id)) || [])[0];
+  const [openG, setOpenG] = useState(['organization']);
+  const toggleG = g => setOpenG(o => o.includes(g) ? [] : [g]);
   const openAction = i => { if (i === 0) startEvent(); else setSetupStep(i); };
   const saveSetup = data => {
     if (setupStep === 1) updateWork({ tickets: [...work.tickets, data], published: false });
@@ -1884,15 +2049,36 @@ function Workspace({ t, lang, variant = 'new' }) {
           </div>
         </div>
         <div className="sb-scroll">
-          <div className="sb-g">{copy.org}</div>
-          {items.map(([id, Icon, label]) => <button key={id} type="button" className={'sb-i' + (nav === id ? ' on' : '')}
-            onClick={() => go(id)} aria-current={nav === id ? 'page' : undefined}><OverviewIcon name={Icon} /><b>{label}</b></button>)}
+          <div className="sb-grp">
+            <button className="sb-gx" aria-controls="nav-organization" aria-expanded={openG.includes('organization')} onClick={() => toggleG('organization')}>
+              <span>{copy.org}</span><img className="nav-chevron" src={overviewAssets.navimgVuesaxLinearArrowDown} alt="" />
+            </button>
+            <div id="nav-organization" className={'nav-section-collapse' + (openG.includes('organization') ? ' is-open' : '')} inert={openG.includes('organization') ? undefined : ''} aria-hidden={!openG.includes('organization')}><div className="nav-section-items">{items.map(([id, Icon, label]) => <button key={id} type="button" className={'sb-i' + (nav === id ? ' on' : '')}
+              onClick={() => go(id)} aria-current={nav === id ? 'page' : undefined}><OverviewIcon name={Icon} /><b>{label}</b></button>)}</div></div>
+          </div>
+          {groups.map(([gid, label, list]) => {
+            const open = openG.includes(gid);
+            return <div className="sb-grp" key={gid}>
+              <button type="button" className={'sb-gx' + (open ? ' on' : '')} aria-controls={'nav-' + gid} aria-expanded={open}
+                onClick={() => toggleG(gid)}><span>{label}</span><img className="nav-chevron" src={overviewAssets.navimgVuesaxLinearArrowDown} alt="" /></button>
+              <div id={'nav-' + gid} className={'nav-section-collapse' + (open ? ' is-open' : '')} inert={open ? undefined : ''} aria-hidden={!open}><div className="nav-section-items">{list.map(([id, Icon, label2]) =>
+                <button key={id} type="button" className={'sb-i' + (nav === id ? ' on' : '')}
+                  onClick={() => go(id)} aria-current={nav === id ? 'page' : undefined}>
+                  <OverviewIcon name={Icon} /><b>{label2}</b></button>)}</div></div>
+            </div>;
+          })}
           <div className="sb-g">{copy.recent}</div>
-          {isActive ? <div className="active-sidebar-events">{[ACTIVE_EVENTS[0], ACTIVE_EVENTS[2], ACTIVE_EVENTS[1]].map(e =>
-            <RecentEventItem key={e.id} event={e} thumbnail={eventThumbnails[e.id]} pt={pt} onClick={() => go('events')}
-              statusIcon={<EventState state={e.days < 0 ? 'done' : e.days === 0 ? 'live' : 'soon'} pt={pt} />} />)}</div> : work.event ? <button className="recent-event" onClick={() => go('events')}>
-            <OverviewIcon name="imgCalendarDotsDuotone" /><span>{work.event.name}<small>{work.published ? (pt ? 'Publicado' : 'Published') : (pt ? 'Rascunho' : 'Draft')}</small></span>
-          </button> : <>
+          {isActive || work.event ? <div className="active-sidebar-events">
+            {work.event?.status==='draft' && <button type="button" className="recent-event" onClick={startEvent}>
+              <img className="re-thumbnail" src={work.event.cover||overviewAssets.imgCalendarDotsDuotone} alt=""/>
+              <span>{work.event.name|| (pt?'Evento sem título':'Untitled event')}</span>
+              <small>{pt?'Rascunho':'Draft'}</small>
+            </button>}
+            {(work.created||[]).map(e=><WorkspaceEvent key={e.id} event={e} pt={pt} onClick={()=>go('events')}/>)}
+            {isActive && [ACTIVE_EVENTS[0], ACTIVE_EVENTS[2], ACTIVE_EVENTS[1]].map(e =>
+              <RecentEventItem key={e.id} event={e} thumbnail={eventThumbnails[e.id]} pt={pt} onClick={() => go('events')}
+               statusIcon={<EventState state={e.days < 0 ? 'done' : e.days === 0 ? 'live' : 'soon'} pt={pt} />} />)}
+          </div> : <>
             <OverviewFolder />
             <div className="recent-empty">{copy.empty}{!pt && ' Click To'}</div>
             <button className="recent-create" disabled={!EVENT_CREATION_ENABLED} onClick={startEvent}><span className="recent-create-icon"><OverviewIcon name="imgVuesaxLinearAdd1" /></span> {copy.first}</button>
@@ -1908,7 +2094,7 @@ function Workspace({ t, lang, variant = 'new' }) {
       <main className="dmain">
         <header className="dbar">
           <button className="dmenu" onClick={() => setShow(true)} aria-label={d.menu}><Ic width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" /></Ic></button>
-          {isActive && nav === 'home' ? <div className="active-breadcrumb"><strong>{copy.overview}</strong><span>·</span><time>{new Date().toLocaleDateString(pt ? 'pt-AO' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</time></div> : <h2>{nav === 'settings' ? d.settings : items.find(i => i[0] === nav)?.[2]}</h2>}
+          {isActive && nav === 'home' ? <div className="active-breadcrumb"><strong>{copy.overview}</strong><span>·</span><time>{new Date().toLocaleDateString(pt ? 'pt-AO' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</time></div> : <h2>{nav === 'settings' ? d.settings : allItems.find(i => i[0] === nav)?.[2]}</h2>}
           <div className="dbar-tools">
             <button className="dsearch" type="button" aria-label={d.search} onClick={() => setDialog(d.search)}>
               <OverviewIcon name="imgVuesaxLinearSearchNormal" /><span>{d.search}</span><kbd>⌘K</kbd>
@@ -1937,7 +2123,7 @@ function Workspace({ t, lang, variant = 'new' }) {
             <div className="setup-photo"><img src={setupPocket} alt={pt ? 'Telemóvel com Uzeka num bolso rosa' : 'Uzeka on a phone in a pink pocket'} /></div>
           </div>
         </section> : <section className="setup-content secondary-view">
-          <div className="setup-intro"><h1>{nav === 'settings' ? d.settings : items.find(i => i[0] === nav)?.[2]}</h1>
+          <div className="setup-intro"><h1>{nav === 'settings' ? d.settings : allItems.find(i => i[0] === nav)?.[2]}</h1>
           <p>{nav === 'events' ? (work.event ? work.event.name : copy.empty) : nav === 'team' ? copy.desc[2] : org.name}</p></div>
           {nav === 'events' && <button className="overview-create" disabled={!EVENT_CREATION_ENABLED} onClick={startEvent}><OverviewIcon name="imgVuesaxLinearAdd" />{copy.actions[0]}</button>}
           {nav === 'team' && <button className="overview-create" onClick={() => setSetupStep(2)}><Plus />{copy.actions[2]}</button>}
@@ -1945,9 +2131,16 @@ function Workspace({ t, lang, variant = 'new' }) {
       </main>
       {welcomeOpen && <OverviewWelcome pt={pt} onClose={() => setWelcomeOpen(false)}
         onStart={() => { setWelcomeOpen(false); startEvent(); }} />}
-      {wiz && <NewEvent t={t} lang={lang} onClose={() => setWiz(false)} onComplete={event => {
-        updateWork({ event, tickets: [], published: false }); setWiz(false); setActive(1);
-      }} />}
+      {wiz && <CreateEvent lang={lang} organization={org.name} organizationId={orgId} onClose={() => setWiz(false)}
+        onSaveDraft={event => updateWork({ event, tickets: event.tickets || [], published: false })}
+        onCreated={event => {
+          const created=[{...event,id:Date.now()},...(work.created||[])].slice(0,3);
+          updateWork({event,created,tickets:event.tickets,published:false});
+        }}
+        onComplete={event => {
+          updateWork({event,created:work.created?.map((item,i)=>i===0?{...item,...event}:item)});
+          setWiz(false);setActive(1);
+        }} />}
       {setupStep !== null && <OverviewSetupForm key={setupStep} step={setupStep} pt={pt} event={work.event}
         tickets={work.tickets} payment={work.payment} onClose={() => setSetupStep(null)} onSave={saveSetup}
         onCreate={() => { setSetupStep(null); startEvent(); }} />}
@@ -2102,6 +2295,20 @@ const PAL = [
 function Notes() {
   return (
     <div className="doc">
+      <section className="organizer-project-notes">
+        <h2>Event organizer project notes</h2>
+        <h3>Event setup complete</h3>
+        <p>Confirm that event setup is complete. Offer a starter budget in Orçamento for ~N estimated guests, a task checklist based on the event date, and a teammate invitation. ~N is the estimated guest count.</p>
+        <h3>Organizer control</h3>
+        <p>Organizers control event planning, budgets, projects, suppliers, charges, and team assignments. Changes in this workspace must propagate across all Uzeka platforms. Platform synchronization is a product requirement awaiting backend integration.</p>
+        <h3>Budgets, finance, and sourcing</h3>
+        <p>Add services and planned payments directly while budgeting. Track expenses in Finance. Share client-event budgets with suppliers. Purchase services, wristbands, and merchandise from marketplace listings with a simple checkout.</p>
+        <p>Reuse previous events, templates, and modules. Import Excel and other sources. Recommend a starter budget and audience-appropriate supplies when the organizer needs guidance.</p>
+        <h3>Tickets and teams</h3>
+        <p>Show the tickets each customer holds and support ticket offers. Manage invitations, team membership, task ownership, and assignments.</p>
+        <h3>Term to clarify</h3>
+        <p>The original “chargers” is represented as Charges in navigation. Confirm whether this means fees, invoices, or payment collection before implementing the finance workflow.</p>
+      </section>
       <h2>A different panel at every step</h2>
       <p className="lede">
         Restyled to the folk / Sana reference — white form side, warm cream panel, pill buttons, plenty
@@ -2667,6 +2874,66 @@ function useGentleReveal(key, enabled) {
   }, [key, enabled]);
 }
 
+function PrototypeGuide({ lang, setLang, tab, screen, navigate }) {
+  const dialog = useRef(null);
+  const [section, setSection] = useState('Flows');
+  const [query, setQuery] = useState('');
+  const [group, setGroup] = useState('All');
+  const entries = [
+    ...STEPS.map(s => ({ ...s, group: 'Onboarding', target: 'flow' })),
+    ...LOGIN_STEPS.map(s => ({ ...s, group: 'Login', target: 'flow' })),
+    { id: 'dash', label: 'New user dashboard', group: 'Workspace', target: 'dash' },
+    { id: 'active', label: 'Active user dashboard', group: 'Workspace', target: 'active' }
+  ];
+  const openScreen = item => { navigate(item.target, item.id); dialog.current.close(); };
+  const filtered = entries.filter(e => (group === 'All' || e.group === group) && e.label.toLowerCase().includes(query.toLowerCase()));
+  const switchSection = next => { setSection(next); setGroup('All'); setQuery(''); };
+  return <>
+    <button className="guide-launch" onClick={() => dialog.current.showModal()} aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16M13 9h4M13 13h4" /></svg>
+      Guide
+    </button>
+    <dialog ref={dialog} className="prototype-guide" aria-labelledby="guide-title" onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
+      <div className="guide-shell">
+        <header className="guide-header"><div><strong id="guide-title">Uzeka ON</strong><span>Prototype guide</span></div>
+          <div className="guide-header-actions"><div className="guide-language" aria-label="Language">{['en','pt'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>
+          <button className="guide-close" aria-label="Close guide" onClick={() => dialog.current.close()}>×</button></div></header>
+        <nav className="guide-tabs" aria-label="Guide categories">{['Flows','Screens','Notes','UI Elements'].map(name =>
+          <button key={name} aria-pressed={section === name} onClick={() => switchSection(name)}>{name}</button>)}</nav>
+        <div className="guide-layout">
+          <aside className="guide-sidebar"><label className="guide-search"><span aria-hidden="true">⌕</span><input placeholder="Search…" aria-label="Search guide" value={query} onChange={e => setQuery(e.target.value)} /></label>
+            {(section === 'Flows' || section === 'Screens') && <nav aria-label="Screen groups">{['All','Onboarding','Login','Workspace'].map(g =>
+              <button key={g} className={group === g ? 'selected' : ''} onClick={() => setGroup(g)}>{g}<span>{g === 'All' ? entries.length : entries.filter(e => e.group === g).length}</span></button>)}</nav>}
+            <p className="guide-hint">Choose a screen to explore the prototype. Press Esc to return to your page.</p>
+          </aside>
+          <div className="guide-content">
+            {(section === 'Flows' || section === 'Screens') && <>
+              <h2>{group === 'All' ? (section === 'Flows' ? 'Explore the flows' : 'All screens') : group}</h2>
+              <p className="guide-description">{section === 'Flows' ? 'Follow each journey, from signing up to managing your workspace.' : 'Jump directly to a screen or dashboard state.'}</p>
+              {filtered.length === 0 && <p className="guide-empty">No screens match your search.</p>}
+              <div className={section === 'Flows' ? 'guide-flow-list' : 'guide-screen-grid'}>{filtered.map((item, i) =>
+                <button key={item.id} className="guide-screen" onClick={() => openScreen(item)} aria-current={tab === item.target && (tab !== 'flow' || screen === item.id) ? 'page' : undefined}>
+                  <span className="guide-screen-number">{String(i + 1).padStart(2,'0')}</span>
+                  <span><small>{item.group}</small><strong>{item.label}</strong></span><span className="guide-screen-arrow">↗</span>
+                </button>)}</div>
+            </>}
+            {section === 'Notes' && <><h2>Design notes</h2><p className="guide-description">Implementation guidance, design decisions, and interaction details.</p>
+              {'Design notes implementation guidance'.toLowerCase().includes(query.toLowerCase()) ? <button className="guide-screen" onClick={() => { navigate('notes'); dialog.current.close(); }}><span><small>Documentation</small><strong>Open prototype notes</strong></span><span>↗</span></button> : <p>No matching notes.</p>}</>}
+            {section === 'UI Elements' && <><h2>UI elements</h2><p className="guide-description">A quick reference for the components used throughout Uzeka ON.</p>
+              <div className="guide-elements">{[
+                ['Buttons', <div className="guide-example"><button className="overview-create" disabled>Create event</button><span>Temporarily disabled</span></div>],
+                ['Status chips', <div className="guide-example"><span className="purchaser-chip chip-green">Confirmed</span><span className="purchaser-chip chip-amber">Issuing</span><span className="purchaser-chip chip-purple">Refunded</span></div>],
+                ['Customer initials', <div className="guide-example"><span className="guide-avatar">AC</span><div><strong>Amélia Costa</strong><small>Customer</small></div></div>],
+                ['Brand colours', <div className="guide-example">{['#1791E5','#DB225C','#17A55C','#7C4DDB'].map(c => <span key={c} className="guide-swatch" style={{background:c}} title={c} />)}</div>]
+              ].filter(([name]) => name.toLowerCase().includes(query.toLowerCase())).map(([name,example]) => <article key={name}><h3>{name}</h3>{example}</article>)}</div>
+            </>}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </>;
+}
+
 function App() {
   const [lang, setLang] = useState('pt');   /* Angola first — EN is the switch */
   const [screen, setScreen] = useState('signin');
@@ -2677,27 +2944,8 @@ function App() {
 
   return (
     <>
-      <div className="rev">
-        <span className="rev-b">UZEKA ON · DYNAMIC PANEL</span>
-        <div className="rev-g">
-          {STEPS.map(s => (
-            <button key={s.id} className={'rt' + (tab === 'flow' && screen === s.id ? ' on' : '')}
-              onClick={() => { setTab('flow'); setScreen(s.id); }}>{s.label}</button>
-          ))}
-          {LOGIN_STEPS.map(s => (
-            <button key={s.id} className={'rt' + (tab === 'flow' && screen === s.id ? ' on' : '')}
-              onClick={() => { setTab('flow'); setScreen(s.id); }}>{s.label}</button>
-          ))}
-          <button className={'rt' + (tab === 'dash' ? ' on' : '')} onClick={() => setTab('dash')}>Dashboard</button>
-          <button className={'rt' + (tab === 'active' ? ' on' : '')} onClick={() => setTab('active')}>Active user</button>
-          <button className={'rt' + (tab === 'notes' ? ' on' : '')} onClick={() => setTab('notes')}>Notes</button>
-          <span className="pick">
-            {['en', 'pt'].map(l => (
-              <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
-            ))}
-          </span>
-        </div>
-      </div>
+      <PrototypeGuide lang={lang} setLang={setLang} tab={tab} screen={screen}
+        navigate={(target, nextScreen) => { setTab(target); if (nextScreen && target === 'flow') setScreen(nextScreen); }} />
       {tab === 'flow' && <Flow lang={lang} screen={screen} setScreen={setScreen}
         onEnter={where => setTab(where)} />}
       {tab === 'dash' && <Workspace t={T[lang]} lang={lang} />}

@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Loading Indicator">
+<rect x="0.5" y="0.5" width="13" height="13" rx="6.5" stroke="white"/>
+<circle id="Ellipse 2026" cx="7" cy="7" r="7" fill="#D9D9D9"/>
+<path id="Ellipse 2027" d="M0 7C-1.21034e-07 8.38447 0.410543 9.73785 1.17971 10.889C1.94888 12.0401 3.04213 12.9373 4.32122 13.4672C5.6003 13.997 7.00776 14.1356 8.36563 13.8655C9.7235 13.5954 10.9708 12.9287 11.9497 11.9497C12.9287 10.9708 13.5954 9.7235 13.8655 8.36563C14.1356 7.00777 13.997 5.6003 13.4672 4.32122C12.9373 3.04213 12.0401 1.94888 10.889 1.17971C9.73785 0.410543 8.38447 1.04525e-07 7 0L7 7L0 7Z" fill="#FF9500"/>
+</g>
+</svg>

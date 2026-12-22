@@ -1,3 +1,17 @@
+import navimgTableDuotone from './assets/overview/navimgTableDuotone.svg';
+import navimgCalendarDotsDuotone from './assets/overview/navimgCalendarDotsDuotone.svg';
+import navimgNotebookDuotone from './assets/overview/navimgNotebookDuotone.svg';
+import navimgChartDonutDuotone from './assets/overview/navimgChartDonutDuotone.svg';
+import navimgUsersFourDuotone from './assets/overview/navimgUsersFourDuotone.svg';
+import navimgFolderOpenDuotone from './assets/overview/navimgFolderOpenDuotone.svg';
+import navimgUsersDuotone from './assets/overview/navimgUsersDuotone.svg';
+import navimgChecksDuotone from './assets/overview/navimgChecksDuotone.svg';
+import navimgVuesaxLinearArrowDown from './assets/overview/navimgVuesaxLinearArrowDown.svg';
+import navimgUsersThreeDuotone from './assets/overview/navimgUsersThreeDuotone.svg';
+import navimgVuesaxBoldHome from './assets/overview/navimgVuesaxBoldHome.svg';
+import navimgListChecksDuotone from './assets/overview/navimgListChecksDuotone.svg';
+import navimgGiftDuotone from './assets/overview/navimgGiftDuotone.svg';
+import navimgFilesDuotone from './assets/overview/navimgFilesDuotone.svg';
 import imgEllipse1 from './assets/overview/imgEllipse1.svg';
 import imgProperty1Default from './assets/overview/imgProperty1Default.svg';
 import imgVuesaxBoldTickCircle from './assets/overview/imgVuesaxBoldTickCircle.svg';
@@ -75,5 +89,5 @@ import imgRectangle4512 from './assets/overview/imgRectangle4512.svg';
 import imgVuesaxBoldSetting2 from './assets/overview/imgVuesaxBoldSetting2.svg';
 import imgVuesaxLinearAdd from './assets/overview/imgVuesaxLinearAdd.svg';
 import imgVuesaxLinearAdd1 from './assets/overview/imgVuesaxLinearAdd1.svg';
-export default {imgEllipse1,imgProperty1Default,imgVuesaxBoldTickCircle,imgUsersThreeDuotone,imgCalendarDotsDuotone,imgVuesaxBoldHome,imgGroup6977,imgGroup6981,imgGroup6980,imgGroup6979,imgGroup6978,imgVuesaxLinearNotificationBing,imgVuesaxLinearSearchNormal,imgVuesaxLinearArrowUp,imgVuesaxLinearArrowDown,imgFolder9,imgVector,imgVector1,imgVector2,imgVector3,imgVector4,imgVector5,imgVector6,imgVector7,imgVector8,imgVector9,imgVector10,imgVector11,imgVector12,imgVector13,imgVector14,imgVector15,imgVector16,imgVector17,imgVuesaxBoldImage,imgVector18,imgVector19,imgVector20,imgVector21,imgVector22,imgVector23,imgVector24,imgVector25,imgVector26,imgVector27,imgVector28,imgVector29,imgVector30,imgVector31,imgVector32,imgVector33,imgVector34,imgVector35,imgVuesaxBoldImage1,imgVector36,imgVector37,imgVector38,imgVector39,imgVector40,imgVector41,imgVector42,imgVector43,imgVector44,imgVector45,imgVector46,imgVector47,imgVector48,imgVector49,imgVector50,imgVector51,imgVector52,imgVector53,imgVuesaxBoldImage2,imgRectangle4512,imgVuesaxBoldSetting2,imgVuesaxLinearAdd,imgVuesaxLinearAdd1};
+export default {navimgTableDuotone,navimgCalendarDotsDuotone,navimgNotebookDuotone,navimgChartDonutDuotone,navimgUsersFourDuotone,navimgFolderOpenDuotone,navimgUsersDuotone,navimgChecksDuotone,navimgVuesaxLinearArrowDown,navimgUsersThreeDuotone,navimgVuesaxBoldHome,navimgListChecksDuotone,navimgGiftDuotone,navimgFilesDuotone,imgEllipse1,imgProperty1Default,imgVuesaxBoldTickCircle,imgUsersThreeDuotone,imgCalendarDotsDuotone,imgVuesaxBoldHome,imgGroup6977,imgGroup6981,imgGroup6980,imgGroup6979,imgGroup6978,imgVuesaxLinearNotificationBing,imgVuesaxLinearSearchNormal,imgVuesaxLinearArrowUp,imgVuesaxLinearArrowDown,imgFolder9,imgVector,imgVector1,imgVector2,imgVector3,imgVector4,imgVector5,imgVector6,imgVector7,imgVector8,imgVector9,imgVector10,imgVector11,imgVector12,imgVector13,imgVector14,imgVector15,imgVector16,imgVector17,imgVuesaxBoldImage,imgVector18,imgVector19,imgVector20,imgVector21,imgVector22,imgVector23,imgVector24,imgVector25,imgVector26,imgVector27,imgVector28,imgVector29,imgVector30,imgVector31,imgVector32,imgVector33,imgVector34,imgVector35,imgVuesaxBoldImage1,imgVector36,imgVector37,imgVector38,imgVector39,imgVector40,imgVector41,imgVector42,imgVector43,imgVector44,imgVector45,imgVector46,imgVector47,imgVector48,imgVector49,imgVector50,imgVector51,imgVector52,imgVector53,imgVuesaxBoldImage2,imgRectangle4512,imgVuesaxBoldSetting2,imgVuesaxLinearAdd,imgVuesaxLinearAdd1};
 

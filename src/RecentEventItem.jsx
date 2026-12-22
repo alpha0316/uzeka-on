@@ -64,10 +64,10 @@ function RecentEventItem({ event, thumbnail, statusIcon, pt, onClick }) {
     window.clearTimeout(closeTimer.current);
     window.clearTimeout(loadTimer.current);
   }, []);
-  const left = Math.max(0, Math.min(100, Math.round((1 - event.sold / event.capacity) * 100)));
+  const left = !event.capacity ? 100 : Math.max(0, Math.min(100, Math.round((1 - event.sold / event.capacity) * 100)));
   const status = event.days < 0 ? (pt ? 'Concluído' : 'Completed') : event.days === 0 ? (pt ? 'Em curso' : 'Happening now') : (pt ? 'Pendente' : 'Pending');
-  const date = new Date();
-  date.setDate(date.getDate() + event.days);
+  const date = event.date ? new Date(event.date+'T12:00:00') : new Date();
+  if(!event.date)date.setDate(date.getDate() + event.days);
   const dateLabel = date.toLocaleDateString(pt ? 'pt-AO' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   return <>
     <button ref={trigger} className="recent-event" type="button" aria-expanded={isOpen}
