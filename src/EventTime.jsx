@@ -15,7 +15,26 @@ function parseTime(text){
  return String(hour).padStart(2,'0')+':'+(match[2]||'00');
 }
 
-export default function EventTime({label,value='',onChange,pt,required=false}){
+export default function EventTime(props){
+ const [touch,setTouch]=useState(()=>window.matchMedia('(pointer: coarse)').matches);
+ useLayoutEffect(()=>{
+  const media=window.matchMedia('(pointer: coarse)');
+  const update=()=>setTouch(media.matches);
+  media.addEventListener('change',update);
+  return ()=>media.removeEventListener('change',update);
+ },[]);
+ if(!touch)return <DesktopTime {...props}/>;
+ // Use a single system picker so the software keyboard never competes with a list.
+ const {label,value='',required=false,onChange}=props;
+ return <label className="schedule-pill">
+  <img src={assets.imgVuesaxBoldClock} alt=""/>
+  <span aria-hidden="true">{value||'hh: mm'}</span>
+  <input type="time" aria-label={label} required={required} value={value}
+   onChange={e=>onChange(e.target.value)}/>
+ </label>;
+}
+
+function DesktopTime({label,value='',onChange,pt,required=false}){
  const id=useId(), input=useRef(null), menu=useRef(null);
  const [text,setText]=useState(value), [open,setOpen]=useState(false);
  const [active,setActive]=useState(-1);

@@ -2652,14 +2652,17 @@ img.workspace-hero-board{display:block;width:100%;height:auto;border:1px solid r
 .schedule-pill img,.schedule-actions img,.schedule-summary img{width:16px;height:16px;flex:none}
 .schedule-pill span{width:90px;text-align:center}
 .schedule-pill:has(input:valid) span{color:#222}
-.ce-shell .schedule-pill input[type=date]:not([type=file]):not([type=checkbox]){
+.ce-shell .schedule-pill input:is([type=date],[type=time]):not([type=file]):not([type=checkbox]){
  position:absolute;inset:0;height:100%;min-height:0;padding:0;border:0;
  font-size:16px;opacity:0;cursor:pointer
 }
 .ce-schedule .schedule-pill{min-width:0}
 .ce-schedule .schedule-pill span{font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(pointer:coarse){
- .ce-shell input[type=date]:not([type=file]):not([type=checkbox]){font-size:16px}
+/* Keep editable fields at Safari's focus zoom threshold without blocking pinch zoom. */
+@media(pointer:coarse),(max-width:760px){
+ input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=button],[type=submit],.code input),
+ textarea,select{font-size:16px!important}
+ input:is([type=date],[type=time]){min-width:0;max-width:100%;box-sizing:border-box}
 }
 .schedule-pill:has(input:disabled){opacity:.65}
 .schedule-remove{margin-left:auto;color:#777;font-size:18px;padding:0 6px}
