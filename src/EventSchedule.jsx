@@ -38,6 +38,15 @@ export function schedulePreview(event,pt){
  return extraDates.filter(day=>day.date).map(day=>new Date(day.date+'T12:00').toLocaleDateString(pt?'pt-PT':'en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+day.start).join(' / ');
 }
 
+function openCalendar(e){
+ // Touch browsers already open their native picker on tap.
+ if(window.matchMedia('(pointer: coarse)').matches || !e.currentTarget.showPicker)return;
+ try{
+  e.currentTarget.showPicker();
+  e.preventDefault();
+ }catch{/* Leave native activation available. */}
+}
+
 function DatePair({label,date,time,onDate,onTime,min,remove,pt}){
  return <div className="ce-field">
   <span>{label}<b> *</b>{remove&&<button type="button" className="schedule-remove" onClick={remove} aria-label={(pt?'Remover ':'Remove ')+label}>×</button>}</span>
@@ -46,7 +55,7 @@ function DatePair({label,date,time,onDate,onTime,min,remove,pt}){
     <img alt="" src={assets.imgVuesaxBoldCalendar}/>
     <span aria-hidden="true">{date?date.split('-').reverse().join('/'):'dd/mm/yyyy'}</span>
     <input type="date" required min={min} value={date} aria-label={label+' · '+(pt?'Data':'Date')}
-     onClick={e=>{try{e.currentTarget.showPicker?.()}catch{/* Native picker fallback */}}}
+     onClick={openCalendar}
      onChange={e=>onDate(e.target.value)}/>
    </label>
    <EventTime required pt={pt} label={label+' · '+(pt?'Hora':'Time')} value={time} onChange={onTime}/>
