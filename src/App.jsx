@@ -1259,7 +1259,8 @@ function Modal({ title, body, cta, mark, extra, actions, size, children, onClose
   useEffect(() => {
     const prev = document.activeElement;
     const can = () => Array.from(sheet.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'));
-    const first = sheet.current.querySelector('[data-auto]') || can()[0];
+    const mobileWelcome = size === 'welcome-on' && window.matchMedia('(max-width:600px)').matches;
+    const first = (mobileWelcome && sheet.current.querySelector('.welcome-on-close')) || sheet.current.querySelector('[data-auto]') || can()[0];
     first && first.focus();
     const key = e => {
       if (e.key === 'Escape') { onClose(); return; }

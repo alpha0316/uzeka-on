@@ -1824,7 +1824,9 @@
   .welcome-on-copy{padding:20px;min-height:210px;gap:0}
   .welcome-on-count{margin-bottom:10px}
   .welcome-on-actions{padding-top:18px}
-  .welcome-on-art{grid-row:2;height:220px;min-height:0}
+  .mdl.welcome-on{display:flex;flex-direction:column}
+  .welcome-on-copy{flex:none}
+  .welcome-on-art{order:-1;flex:0 1 220px;min-height:150px}
   .welcome-mobile-image{width:46%;top:8%}
 }
 @media(max-height:430px) and (min-width:601px){
