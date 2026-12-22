@@ -1,5 +1,5 @@
 import { SalesNotice, ticketError } from './EventOptions';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import * as art from './eventsAssets';
 import MobileEventPreview from './MobileEventPreview';
 
@@ -479,8 +479,9 @@ function Week({ pt, compact = false }) {
     </section>
   );
 }
-function Timeline({ pt }) {
-  const [tab, change] = useState(0);
+function Timeline({ pt, fixedTab, completed, toggleTask, navigate, setupPayment, payment }) {
+  const [selected, change] = useState(0);
+  const tab = fixedTab ?? selected;
   const labels = pt
     ? ['Atividades', 'Tarefas', 'Atenção', 'Equipa']
     : ['Activities', 'Tasks Due', 'Attention', 'Team'];
@@ -516,21 +517,33 @@ function Timeline({ pt }) {
     ],
     [
       [pt ? 'Confirmar equipa de palco' : 'Confirm stage crew', 'Ana', pt ? 'Hoje' : 'Today'],
-      [pt ? 'Preparar equipa da porta' : 'Brief door staff', pt ? 'Sem responsável' : 'Unassigned', '2 Apr'],
+      [
+        pt ? 'Preparar equipa da porta' : 'Brief door staff',
+        pt ? 'sem responsável' : 'unassigned',
+        pt ? '2 abr' : '2 Apr',
+      ],
       [pt ? 'Imprimir pulseiras' : 'Print wristbands', 'Prince', pt ? 'Amanhã' : 'Tomorrow'],
     ],
     [
       [
         pt ? 'Sem método de pagamento' : 'No payment method set',
-        pt ? 'Adicione um método para receber pagamentos.' : 'Add a payment method to receive payouts.',
+        pt
+          ? 'Pode vender, mas não receberá o pagamento após o evento.'
+          : 'You can sell, but nothing can settle after the event.',
+        pt ? 'Configurar' : 'Set up',
+        setupPayment,
       ],
       [
         pt ? '2 despesas acima do orçamento' : '2 budget lines over plan',
-        'Som e luz +Kz 340,000 · Segurança +Kz 120,000',
+        'Som e luz +Kz 340,000 • Segurança +Kz 120,000',
+        pt ? 'Rever' : 'Review',
+        () => navigate(2),
       ],
       [
-        'Catering Ndalu',
-        pt ? 'Proposta enviada há 8 dias · Kz 1,200,000' : 'Quote sent 8 days ago · Kz 1,200,000',
+        pt ? 'Catering Ndalu ainda não confirmou' : 'Catering Ndalu hasn’t confirmed',
+        pt ? 'Proposta enviada há 8 dias · Kz 1,200,000' : 'Quote sent 8 days ago • Kz 1,200,000',
+        pt ? 'Contactar' : 'Chase',
+        () => navigate(3),
       ],
     ],
     [
@@ -541,52 +554,82 @@ function Timeline({ pt }) {
   ];
   return (
     <section className="ev-card ev-timeline">
-      <h3>
-        {pt ? 'Histórico de atividade' : 'Activity Timeline'}
-        <span>
-          {labels.map((t, i) => (
-            <button key={t} aria-pressed={i === tab} onClick={() => change(i)}>
-              {t}
+      {fixedTab == null && (
+        <h3>
+          {pt ? 'Histórico de atividade' : 'Activity Timeline'}
+          <span>
+            {labels.map((t, i) => (
+              <button key={t} aria-pressed={i === tab} onClick={() => change(i)}>
+                {t}
+              </button>
+            ))}
+          </span>
+        </h3>
+      )}
+      {tab === 1
+        ? entries[1].map(([name, owner, date], i) => (
+            <button key={name} className="ev-task" aria-pressed={completed[i]} onClick={() => toggleTask(i)}>
+              {completed[i] ? icon('TaskDone', 20) : <span className="ev-unchecked" />}
+              <span>
+                <b>{name}</b>
+                {date} • {owner}
+              </span>
+              <span className="ev-files">{icon('AttachFile', 12)} 1</span>
+              <i style={{ backgroundImage: `url("${art.Frame2147226396}")` }}>{i === 2 ? '?' : 'AB'}</i>
             </button>
-          ))}
-        </span>
-      </h3>
-      {entries[tab].map(([name, desc, time, symbol, avatar], i) => (
-        <article key={i}>
-          {avatar ? (
-            <img src={avatar} alt="" />
-          ) : (
-            <i className={!tab ? 'ev-initials' : undefined} style={!tab ? {backgroundImage: 'url(' + art.Frame2147226396 + ')'} : undefined}>
-              {name
-                .split(' ')
-                .map((s) => s[0])
-                .join('')
-                .slice(0, 2)}
-            </i>
-          )}
-          <div>
-            <b>{name}</b>
-            {!tab && i !== 1 && (
-              <small>
-                {i === 0
-                  ? pt
-                    ? 'Participante'
-                    : 'Attendee'
-                  : 'Canjara · ' + (i === 2 ? (pt ? 'Serviços' : 'Services') : pt ? 'Equipa' : 'Team')}
-              </small>
-            )}
-            <p>
-              {symbol && icon(symbol, 16)}
-              {desc}
-            </p>
-          </div>
-          <time>{time}</time>
-        </article>
-      ))}
+          ))
+        : tab === 2
+          ? entries[2].map(([title, detail, action, run], i) =>
+              i === 0 && payment ? null : (
+                <div key={title} className="ev-attention">
+                  {icon(i ? 'StatusDot1' : 'StatusDot', 7)}
+                  <div>
+                    <b>{title}</b>
+                    {detail}
+                  </div>
+                  <button onClick={run}>{action}</button>
+                </div>
+              ),
+            )
+          : entries[tab].map(([name, desc, time, symbol, avatar], i) => (
+              <article key={i}>
+                {avatar ? (
+                  <img src={avatar} alt="" />
+                ) : (
+                  <i
+                    className={!tab ? 'ev-initials' : undefined}
+                    style={!tab ? { backgroundImage: `url("${art.Frame2147226396}")` } : undefined}
+                  >
+                    {name
+                      .split(' ')
+                      .map((s) => s[0])
+                      .join('')
+                      .slice(0, 2)}
+                  </i>
+                )}
+                <div>
+                  <b>{name}</b>
+                  {!tab && i !== 1 && (
+                    <small>
+                      {i === 0
+                        ? pt
+                          ? 'Participante'
+                          : 'Attendee'
+                        : 'Canjara · ' + (i === 2 ? (pt ? 'Serviços' : 'Services') : pt ? 'Equipa' : 'Team')}
+                    </small>
+                  )}
+                  <p>
+                    {symbol && icon(symbol, 16)}
+                    {desc}
+                  </p>
+                </div>
+                <time>{time}</time>
+              </article>
+            ))}
     </section>
   );
 }
-function Overview({ event: e, pt }) {
+function Overview({ event: e, pt, timeline }) {
   return (
     <>
       <Summary rows={[e]} pt={pt} />
@@ -617,7 +660,7 @@ function Overview({ event: e, pt }) {
           </section>
           {e.sample && <Week pt={pt} />}
         </div>
-        {e.sample && <Timeline pt={pt} />}
+        {e.sample && <Timeline {...timeline} />}
       </div>
     </>
   );
@@ -1030,20 +1073,104 @@ function EditEvent({ event, pt, close, save }) {
     </Overlay>
   );
 }
-function Details({ event: e, pt, back, change, organization, initialView, onGuideScreen }) {
+function useEventSections(initial) {
+  const [mobile, setMobile] = useState(() => matchMedia('(max-width:860px)').matches);
+  const [tab, setTab] = useState(initial);
+  const nav = useRef(null);
+  const sections = useRef([]);
+  const bar = useRef(null);
+  const offset = () => bar.current.offsetHeight + nav.current.offsetHeight;
+  function navigate(index) {
+    setTab(index);
+    if (mobile) {
+      const top = sections.current[index].getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, index ? top - offset() : 0);
+    }
+  }
+  useEffect(() => {
+    const media = matchMedia('(max-width:860px)');
+    const resize = () => setMobile(media.matches);
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
+  useLayoutEffect(() => {
+    if (!mobile) return;
+    // Position guide deep links and preserve the selected section on breakpoint changes.
+    navigate(tab);
+    let frame;
+    function sync() {
+      const edge = offset() + 2;
+      let active = 0;
+      sections.current.forEach((section, index) => {
+        if (section && section.getBoundingClientRect().top <= edge) active = index;
+      });
+      setTab(active);
+    }
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(sync);
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [mobile]);
+  useLayoutEffect(() => {
+    const strip = nav.current;
+    const current = strip.children[tab].getBoundingClientRect();
+    const bounds = strip.getBoundingClientRect();
+    if (current.left < bounds.left + 12 || current.right > bounds.right - 12)
+      strip.scrollLeft += current.left - bounds.left + (current.width - bounds.width) / 2;
+  }, [tab, mobile]);
+  return { mobile, tab, navigate, nav, sections, bar };
+}
+
+function Details({
+  menuButton,
+  setupPayment,
+  payment,
+  event: e,
+  pt,
+  back,
+  change,
+  organization,
+  initialView,
+  onGuideScreen,
+}) {
   const tr = (a, b) => (pt ? b : a);
-  const ticketTab = ['general','attendees','logs'].indexOf(initialView);
+  const ticketTab = ['general', 'attendees', 'logs'].indexOf(initialView);
   const showTicket = ticketTab >= 0 || initialView === 'edit';
-  const [tab, setTab] = useState(showTicket || initialView==='tickets' ? 1 : 0),
-    [panel, setPanel] = useState(() => {
-      if (initialView==='preview') return 'preview';
-      if (showTicket) return {ticketId:e.tickets[0]?.id,editing:initialView==='edit',initialTab:Math.max(ticketTab,0)};
+  const { mobile, tab, navigate, nav, sections, bar } = useEventSections(
+    showTicket || initialView === 'tickets' ? 1 : 0,
+  );
+  const completed = e.completedTasks || [false, false, true];
+  const timeline = {
+    pt,
+    completed,
+    navigate,
+    setupPayment,
+    payment,
+    toggleTask: (index) =>
+      change({ completedTasks: completed.map((done, i) => (i === index ? !done : done)) }),
+  };
+  const labels = pt ? tabsPt : tabs;
+  const [panel, setPanel] = useState(() => {
+      if (initialView === 'preview') return 'preview';
+      if (showTicket)
+        return {
+          ticketId: e.tickets[0]?.id,
+          editing: initialView === 'edit',
+          initialTab: Math.max(ticketTab, 0),
+        };
       return e.status === 'draft' && e.sample ? 'edit-event' : null;
     }),
     [notice, setNotice] = useState('');
-  useEffect(()=>{
-    if (!panel) onGuideScreen?.(['event-overview','event-tickets'][tab] || '');
-  },[tab,panel,onGuideScreen]);
+  useEffect(() => {
+    if (!panel) onGuideScreen?.(['event-overview', 'event-tickets'][tab] || '');
+  }, [tab, panel, onGuideScreen]);
   const ticket = e.tickets.find((t) => t.id === panel?.ticketId);
   const url = location.href.split('#')[0] + '#event/' + e.id;
   function cache() {
@@ -1116,18 +1243,56 @@ function Details({ event: e, pt, back, change, organization, initialView, onGuid
       setNotice(url);
     }
   }
+  function sectionContent(i) {
+    if (i === 0) return <Overview pt={pt} event={e} timeline={timeline} />;
+    if (i === 1)
+      return (
+        <>
+          <Summary types rows={e.tickets} pt={pt} />
+          <Listing
+            types
+            pt={pt}
+            rows={e.tickets}
+            open={(t, editing = false) => setPanel({ ticketId: t.id, editing })}
+          />
+        </>
+      );
+    if (i !== 7 && i !== 8) return null;
+    if (e.sample) return <Timeline {...timeline} fixedTab={i === 7 ? 3 : 1} />;
+    return (
+      <div className="ev-section-info">
+        {i === 7 ? tr('No team members assigned', 'Sem membros atribuídos') : tr('No tasks added', 'Sem tarefas')}
+      </div>
+    );
+  }
   return (
     <section className="ev-detail">
+      {mobile && (
+        <header className="ev-bar" ref={bar}>
+          {menuButton}
+          <h1>{e.name}</h1>
+          <Chip row={e} pt={pt} />
+        </header>
+      )}
       <header>
-        <button onClick={back}>{tr('Events', 'Eventos')}</button>
-        {icon('ChevronRight', 12)}
-        {e.name}
+        <button onClick={back}>
+          {mobile && '← '}
+          {tr('Events', 'Eventos')}
+        </button>
+        {!mobile && (
+          <>
+            {icon('ChevronRight', 12)}
+            {e.name}
+          </>
+        )}
       </header>
       <div className="ev-head">
         <div>
-          <h1>
-            {e.name} <Chip row={e} pt={pt} />
-          </h1>
+          {!mobile && (
+            <h1>
+              {e.name} <Chip row={e} pt={pt} />
+            </h1>
+          )}
           <div className="ev-meta">
             <span>
               {icon('CalendarCheck')} {dateLabel(e.date, pt)}
@@ -1178,26 +1343,29 @@ function Details({ event: e, pt, back, change, organization, initialView, onGuid
           {notice} ×
         </button>
       )}
-      <nav>
-        {(pt ? tabsPt : tabs).map((label, i) => (
-          <button key={label} aria-pressed={i === tab} onClick={() => setTab(i)}>
+      <nav ref={nav} aria-label={tr('Event sections', 'Secções do evento')}>
+        {labels.map((label, i) => (
+          <button key={label} aria-pressed={i === tab} onClick={() => navigate(i)}>
             {label}
           </button>
         ))}
       </nav>
-      {tab === 0 ? (
-        <Overview pt={pt} event={e} />
-      ) : tab === 1 ? (
-        <>
-          <Summary types rows={e.tickets} pt={pt} />
-          <Listing
-            types
-            pt={pt}
-            rows={e.tickets}
-            open={(t, editing = false) => setPanel({ ticketId: t.id, editing })}
-          />
-        </>
-      ) : null}
+      {labels.map(
+        (label, i) =>
+          (mobile || i === tab) && (
+            <section
+              className="ev-section"
+              key={i}
+              aria-label={label}
+              ref={(el) => {
+                sections.current[i] = el;
+              }}
+            >
+              {mobile && i > 0 && <h2>{label}</h2>}
+              {sectionContent(i)}
+            </section>
+          ),
+      )}
       {panel === 'edit-event' && <EditEvent event={e} pt={pt} close={() => setPanel(null)} save={change} />}
       {panel === 'preview' && (
         <Overlay preview close={() => setPanel(null)} pt={pt}>
@@ -1206,7 +1374,8 @@ function Details({ event: e, pt, back, change, organization, initialView, onGuid
       )}
       {ticket && (
         <TicketDrawer
-          startEditing={panel.editing} initialTab={panel.initialTab}
+          startEditing={panel.editing}
+          initialTab={panel.initialTab}
           pt={pt}
           event={e}
           ticket={ticket}
@@ -1238,7 +1407,20 @@ function Details({ event: e, pt, back, change, organization, initialView, onGuid
     </section>
   );
 }
-export default function EventsPage({ active, work, pt, open, selected, resume, update, organization, initialView, onGuideScreen }) {
+export default function EventsPage({
+  menuButton,
+  setupPayment,
+  active,
+  work,
+  pt,
+  open,
+  selected,
+  resume,
+  update,
+  organization,
+  initialView,
+  onGuideScreen,
+}) {
   const [period, setPeriod] = useState('all');
   const rows = [
     ...(work.event?.status === 'draft' ? [{ ...work.event, id: 'draft' }] : []),
@@ -1258,8 +1440,12 @@ export default function EventsPage({ active, work, pt, open, selected, resume, u
     <div className="ev-page">
       {event ? (
         <Details
+          menuButton={menuButton}
+          setupPayment={setupPayment}
+          payment={work.payment}
           key={event.id}
-          initialView={initialView} onGuideScreen={onGuideScreen}
+          initialView={initialView}
+          onGuideScreen={onGuideScreen}
           event={event}
           pt={pt}
           organization={organization}

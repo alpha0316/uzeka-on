@@ -43,3 +43,7 @@ export { default as VuesaxBoldTickCircle } from './assets/events/VuesaxBoldTickC
 export { default as VuesaxLinearArrowDown } from './assets/events/VuesaxLinearArrowDown.svg';
 export { default as VuesaxLinearSearchNormal } from './assets/events/VuesaxLinearSearchNormal.svg';
 export { default as VuesaxLinearSort } from './assets/events/VuesaxLinearSort.svg';
+export { default as AttachFile } from './assets/events/AttachFile.svg';
+export { default as TaskDone } from './assets/events/TaskDone.svg';
+export { default as StatusDot } from './assets/events/StatusDot.svg';
+export { default as StatusDot1 } from './assets/events/StatusDot1.svg';

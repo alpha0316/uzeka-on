@@ -2034,6 +2034,7 @@ function Workspace({ t, lang, variant = 'new', guideRequest, onGuideScreen }) {
     setWiz(item.create || false);
     window.scrollTo(0,0);
   }, [guideRequest]);
+  const menuButton = <button className="dmenu" onClick={() => setShow(true)} aria-expanded={show} aria-label={d.menu}><Ic width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" /></Ic></button>;
   const eventList = nav === 'events' && (isActive || work.event || work.created?.length);
   useEffect(() => {
     if (!orgOpen && !show) return;
@@ -2115,7 +2116,7 @@ function Workspace({ t, lang, variant = 'new', guideRequest, onGuideScreen }) {
       </aside>
       <main className="dmain">
         {!(eventList && eventId) && <header className="dbar">
-          <button className="dmenu" onClick={() => setShow(true)} aria-label={d.menu}><Ic width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" /></Ic></button>
+          {menuButton}
           {isActive && (nav === 'home' || nav === 'events') ? <div className="active-breadcrumb"><strong>{nav === 'events' ? d.events : copy.overview}</strong><span>·</span><time>{new Date().toLocaleDateString(pt ? 'pt-AO' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</time></div> : <h2>{nav === 'settings' ? d.settings : allItems.find(i => i[0] === nav)?.[2]}</h2>}
           <div className="dbar-tools">
             <button className="dsearch" type="button" aria-label={d.search} onClick={() => setDialog(d.search)}>
@@ -2126,7 +2127,7 @@ function Workspace({ t, lang, variant = 'new', guideRequest, onGuideScreen }) {
             {nav !== 'team' && <button className="overview-create" disabled={!EVENT_CREATION_ENABLED} onClick={startEvent}><OverviewIcon name="imgVuesaxLinearAdd" />{copy.actions[0]}</button>}
           </div>
         </header>}
-        {eventList ? <EventsPage key={orgId + "-" + (guideView?.version || 0)} initialView={guideView?.item.view} onGuideScreen={onGuideScreen} pt={pt} active={isActive} work={work} update={updateWork}
+        {eventList ? <EventsPage menuButton={menuButton} setupPayment={()=>setSetupStep(3)} key={orgId + "-" + (guideView?.version || 0)} initialView={guideView?.item.view} onGuideScreen={onGuideScreen} pt={pt} active={isActive} work={work} update={updateWork}
           selected={eventId} open={id=>go('events',id)} resume={startEvent} organization={org.name}/> :
         isActive && ['home', 'orders'].includes(nav) ? <ActiveDashboard pt={pt} mode={nav} onNavigate={go} Modal={Modal} /> :
         nav === 'team' ? null :
