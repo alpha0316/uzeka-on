@@ -1933,7 +1933,7 @@ function WorkspaceEvent({event,pt,onClick}){
     statusIcon={<EventState state={days<0?'done':days?'soon':'live'} pt={pt}/>} pt={pt} onClick={onClick}/>;
 }
 
-function Workspace({ t, lang, variant = 'new' }) {
+function Workspace({ t, lang, variant = 'new', guideRequest, onGuideScreen }) {
   const isActive = variant === 'active';
   const [nav, setNav] = useState('home');
   const [active, setActive] = useState(0);
@@ -2015,12 +2015,25 @@ function Workspace({ t, lang, variant = 'new' }) {
     setActive(Math.min(setupStep + 1, 3));
   };
   const [eventId, setEventId] = useState(null);
+  const [guideView, setGuideView] = useState(null);
   const go = (id, selected = null) => {
+    setGuideView(null);
+    onGuideScreen?.(id === 'events' ? (selected ? 'event-overview' : 'events-list') : id === 'home' ? 'active' : '');
     setEventId(selected);
     setNav(id);
     setShow(false);
     window.scrollTo(0,0);
   };
+  useEffect(() => {
+    if (!guideRequest) return;
+    const { item } = guideRequest;
+    setShow(false);
+    setNav(item.view ? 'events' : 'home');
+    setEventId(item.view && item.view !== 'list' ? 'festival' : null);
+    setGuideView(item.view ? guideRequest : null);
+    setWiz(item.create || false);
+    window.scrollTo(0,0);
+  }, [guideRequest]);
   const eventList = nav === 'events' && (isActive || work.event || work.created?.length);
   useEffect(() => {
     if (!orgOpen && !show) return;
@@ -2113,7 +2126,7 @@ function Workspace({ t, lang, variant = 'new' }) {
             {nav !== 'team' && <button className="overview-create" disabled={!EVENT_CREATION_ENABLED} onClick={startEvent}><OverviewIcon name="imgVuesaxLinearAdd" />{copy.actions[0]}</button>}
           </div>
         </header>}
-        {eventList ? <EventsPage key={orgId} pt={pt} active={isActive} work={work} update={updateWork}
+        {eventList ? <EventsPage key={orgId + "-" + (guideView?.version || 0)} initialView={guideView?.item.view} onGuideScreen={onGuideScreen} pt={pt} active={isActive} work={work} update={updateWork}
           selected={eventId} open={id=>go('events',id)} resume={startEvent} organization={org.name}/> :
         isActive && ['home', 'orders'].includes(nav) ? <ActiveDashboard pt={pt} mode={nav} onNavigate={go} Modal={Modal} /> :
         nav === 'team' ? null :
@@ -2142,13 +2155,21 @@ function Workspace({ t, lang, variant = 'new' }) {
       </main>
       {welcomeOpen && <OverviewWelcome pt={pt} onClose={() => setWelcomeOpen(false)}
         onStart={() => { setWelcomeOpen(false); startEvent(); }} />}
-      {wiz && <CreateEvent lang={lang} organization={org.name} organizationId={orgId} onClose={() => setWiz(false)}
-        onSaveDraft={event => updateWork({ event, tickets: event.tickets || [], published: false })}
-        onCreated={event => {
+      {wiz && <CreateEvent guide={wiz === true ? null : wiz} lang={lang} organization={org.name} organizationId={orgId} onClose={() => {setWiz(false); if (wiz !== true) onGuideScreen?.("active");}}
+        onSaveDraft={wiz !== true ? undefined : event => updateWork({ event, tickets: event.tickets || [], published: false })}
+        onCreated={wiz !== true ? undefined : event => {
           const created=[{...event,id:Date.now()},...(work.created||[])];
           updateWork({event,created,tickets:event.tickets,published:false});
         }}
         onComplete={event => {
+          if (wiz !== true) {
+            setWiz(false);
+            if (wiz.step === 6) { go('events', 'festival'); return; }
+            const createdEvent = {...event, id: Date.now()};
+            updateWork({created: [createdEvent, ...(work.created || [])]});
+            go('events', createdEvent.id);
+            return;
+          }
           updateWork({event,created:work.created?.map((item,i)=>i===0?{...item,...event}:item)});
           setWiz(false);setActive(1);
         }} />}
@@ -2885,7 +2906,28 @@ function useGentleReveal(key, enabled) {
   }, [key, enabled]);
 }
 
-function PrototypeGuide({ lang, setLang, tab, screen, navigate }) {
+const eventGuideEntries = [
+  ...[
+    ['start','Start a new event',0],
+    ['template','Choose a template',0,'template'],
+    ['import','Upload a file · Excel or Word',0,'import'],
+    ['general','General event details',1],
+    ['schedule','Date, time and frequency',2],
+    ['venue','Venue',3],
+    ['advanced-venue','Advanced venue options',3,'venue'],
+    ['tickets','Set up tickets',4],
+    ['advanced-tickets','Advanced ticket setup',4,'ticket'],
+    ['media','Media',5],
+    ['complete','Event setup complete',6]
+  ].map(([key,label,step,popup])=>({id:'create-'+key,label,group:'Create Event',target:'active',create:{step,popup}})),
+  ...[
+    ['list','Events list'],['overview','Event overview'],['preview','Event preview'],
+    ['tickets','Ticket types'],['general','Ticket details'],['edit','Edit ticket'],
+    ['attendees','Attendees'],['logs','Activity logs']
+  ].map(([view,label])=>({id:view==='list'?'events-list':'event-'+view,label,group:'Event Details',target:'active',view}))
+];
+
+function PrototypeGuide({ lang, setLang, tab, screen, navigate, guideScreen }) {
   const dialog = useRef(null);
   const [section, setSection] = useState('Flows');
   const [query, setQuery] = useState('');
@@ -2894,10 +2936,11 @@ function PrototypeGuide({ lang, setLang, tab, screen, navigate }) {
     ...STEPS.map(s => ({ ...s, group: 'Onboarding', target: 'flow' })),
     ...LOGIN_STEPS.map(s => ({ ...s, group: 'Login', target: 'flow' })),
     { id: 'dash', label: 'New user dashboard', group: 'Workspace', target: 'dash' },
-    { id: 'active', label: 'Active user dashboard', group: 'Workspace', target: 'active' }
+    { id: 'active', label: 'Active user dashboard', group: 'Workspace', target: 'active' },
+    ...eventGuideEntries
   ];
-  const openScreen = item => { navigate(item.target, item.id); dialog.current.close(); };
-  const filtered = entries.filter(e => (group === 'All' || e.group === group) && e.label.toLowerCase().includes(query.toLowerCase()));
+  const openScreen = item => { dialog.current.close(); navigate(item.target, item.id, item); };
+  const filtered = entries.filter(e => (group === 'All' || e.group === group) && (e.group + ' ' + e.label).toLowerCase().includes(query.trim().toLowerCase()));
   const switchSection = next => { setSection(next); setGroup('All'); setQuery(''); };
   return <>
     <button className="guide-launch" onClick={() => dialog.current.showModal()} aria-haspopup="dialog">
@@ -2913,8 +2956,8 @@ function PrototypeGuide({ lang, setLang, tab, screen, navigate }) {
           <button key={name} aria-pressed={section === name} onClick={() => switchSection(name)}>{name}</button>)}</nav>
         <div className="guide-layout">
           <aside className="guide-sidebar"><label className="guide-search"><span aria-hidden="true">⌕</span><input placeholder="Search…" aria-label="Search guide" value={query} onChange={e => setQuery(e.target.value)} /></label>
-            {(section === 'Flows' || section === 'Screens') && <nav aria-label="Screen groups">{['All','Onboarding','Login','Workspace'].map(g =>
-              <button key={g} className={group === g ? 'selected' : ''} onClick={() => setGroup(g)}>{g}<span>{g === 'All' ? entries.length : entries.filter(e => e.group === g).length}</span></button>)}</nav>}
+            {(section === 'Flows' || section === 'Screens') && <nav aria-label="Screen groups">{['All',...new Set(entries.map(e=>e.group))].map(g =>
+              <button key={g} className={group === g ? 'selected' : ''} onClick={() => {setGroup(g);dialog.current.querySelector('.guide-content').scrollTop=0;}}>{g}<span>{g === 'All' ? entries.length : entries.filter(e => e.group === g).length}</span></button>)}</nav>}
             <p className="guide-hint">Choose a screen to explore the prototype. Press Esc to return to your page.</p>
           </aside>
           <div className="guide-content">
@@ -2923,7 +2966,7 @@ function PrototypeGuide({ lang, setLang, tab, screen, navigate }) {
               <p className="guide-description">{section === 'Flows' ? 'Follow each journey, from signing up to managing your workspace.' : 'Jump directly to a screen or dashboard state.'}</p>
               {filtered.length === 0 && <p className="guide-empty">No screens match your search.</p>}
               <div className={section === 'Flows' ? 'guide-flow-list' : 'guide-screen-grid'}>{filtered.map((item, i) =>
-                <button key={item.id} className="guide-screen" onClick={() => openScreen(item)} aria-current={tab === item.target && (tab !== 'flow' || screen === item.id) ? 'page' : undefined}>
+                <button key={item.id} className="guide-screen" onClick={() => openScreen(item)} aria-current={tab === item.target && (tab === 'active' ? guideScreen === item.id : tab !== 'flow' || screen === item.id) ? 'page' : undefined}>
                   <span className="guide-screen-number">{String(i + 1).padStart(2,'0')}</span>
                   <span><small>{item.group}</small><strong>{item.label}</strong></span><span className="guide-screen-arrow">↗</span>
                 </button>)}</div>
@@ -2932,7 +2975,7 @@ function PrototypeGuide({ lang, setLang, tab, screen, navigate }) {
               {'Design notes implementation guidance'.toLowerCase().includes(query.toLowerCase()) ? <button className="guide-screen" onClick={() => { navigate('notes'); dialog.current.close(); }}><span><small>Documentation</small><strong>Open prototype notes</strong></span><span>↗</span></button> : <p>No matching notes.</p>}</>}
             {section === 'UI Elements' && <><h2>UI elements</h2><p className="guide-description">A quick reference for the components used throughout Uzeka ON.</p>
               <div className="guide-elements">{[
-                ['Buttons', <div className="guide-example"><button className="overview-create" disabled>Create event</button><span>Temporarily disabled</span></div>],
+                ['Buttons', <div className="guide-example"><button className="overview-create" onClick={()=>openScreen(eventGuideEntries[0])}>Create event</button></div>],
                 ['Status chips', <div className="guide-example"><span className="purchaser-chip chip-green">Confirmed</span><span className="purchaser-chip chip-amber">Issuing</span><span className="purchaser-chip chip-purple">Refunded</span></div>],
                 ['Customer initials', <div className="guide-example"><span className="guide-avatar">AC</span><div><strong>Amélia Costa</strong><small>Customer</small></div></div>],
                 ['Brand colours', <div className="guide-example">{['#1791E5','#DB225C','#17A55C','#7C4DDB'].map(c => <span key={c} className="guide-swatch" style={{background:c}} title={c} />)}</div>]
@@ -2949,6 +2992,14 @@ function App() {
   const [lang, setLang] = useState('pt');   /* Angola first — EN is the switch */
   const [screen, setScreen] = useState('signin');
   const [tab, setTab] = useState('flow');
+  const [guideRequest,setGuideRequest] = useState(null);
+  const [guideScreen,setGuideScreen] = useState('active');
+  function navigate(target,nextScreen,item) {
+    setTab(target);
+    if (target==='flow') setScreen(nextScreen);
+    setGuideScreen(target==='active' ? item.id : 'active');
+    setGuideRequest(prev=>target==='active' ? {item,version:(prev?.version||0)+1} : null);
+  }
   useGentleReveal(tab + ':' + screen + ':' + lang,
     tab === 'dash' || tab === 'active' || tab === 'notes' ||
     (tab === 'flow' && REVEAL_ON.has(screen)));
@@ -2957,11 +3008,11 @@ function App() {
   return (
     <>
       <PrototypeGuide lang={lang} setLang={setLang} tab={tab} screen={screen}
-        navigate={(target, nextScreen) => { setTab(target); if (nextScreen && target === 'flow') setScreen(nextScreen); }} />
+        navigate={navigate} guideScreen={guideScreen} />
       {tab === 'flow' && <Flow lang={lang} screen={screen} setScreen={setScreen}
         onEnter={where => setTab(where)} />}
       {tab === 'dash' && <Workspace t={T[lang]} lang={lang} />}
-      {tab === 'active' && <Workspace key="active" t={T[lang]} lang={lang} variant="active" />}
+      {tab === 'active' && <Workspace key="active" t={T[lang]} lang={lang} variant="active" guideRequest={guideRequest} onGuideScreen={setGuideScreen} />}
       {tab === 'notes' && <Notes />}
     </>
   );

@@ -1,7 +1,17 @@
+import { SalesNotice, ticketError } from './EventOptions';
 import React, { useState, useEffect, useRef } from 'react';
 import * as art from './eventsAssets';
 import MobileEventPreview from './MobileEventPreview';
 
+import uzekaMark from './assets/verify-panel-mark.svg';
+import festival from './assets/recent-events/festival.svg';
+import luanda from './assets/recent-events/luanda.svg';
+import atlantic from './assets/recent-events/atlantic.svg';
+import jazz from './assets/recent-events/jazz.svg';
+import namibe from './assets/recent-events/namibe.svg';
+import museu from './assets/recent-events/museu.svg';
+
+const covers = { festival, luanda, atlantic, jazz, namibe, museu };
 const states = {
   sale: ['On Sale', 'À venda'],
   paused: ['Paused', 'Em pausa'],
@@ -122,7 +132,7 @@ const examples = [
   status,
   checked,
   tickets,
-  cover: art.Image782979,
+  cover: covers[id],
   city: id === 'namibe' ? 'Namibe' : 'Luanda',
   sample: true,
 }));
@@ -132,7 +142,8 @@ function normalize(e) {
     id: t.id ?? i,
     status: t.status || 'draft',
     sold: t.sold || 0,
-    revenue: (t.sold || 0) * t.price || 0,
+    // Editing the current price must not reprice tickets already sold.
+    revenue: t.revenue ?? ((t.sold || 0) * t.price || 0),
   }));
   return {
     ...e,
@@ -374,13 +385,13 @@ function Listing({ rows, pt, types = false, open }) {
                     />
                   </td>
                   <td>
-                    <div className="ev-name">
+                    <button className="ev-name">
                       {!types && <img src={r.cover || art.CalendarCheck} alt="" />}
                       <b>
                         {r.name || tr('Untitled', 'Sem título')}
                         {!types && edit && <small>{tr('Not published', 'Não publicado')}</small>}
                       </b>
-                    </div>
+                    </button>
                   </td>
                   <td>
                     <b>{types ? money(r.price) : dateLabel(r.date, pt)}</b>
@@ -409,7 +420,13 @@ function Listing({ rows, pt, types = false, open }) {
                     <b>{r.revenue ? money(r.revenue) : '—'}</b>
                   </td>
                   <td>
-                    <button className={'ev-action ' + (edit ? 'edit' : '')}>
+                    <button
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        open(r, types);
+                      }}
+                      className={'ev-action ' + (edit ? 'edit' : '')}
+                    >
                       {icon(edit ? 'PencilLine' : 'EyeDuotone', 16)}
                       {edit ? tr('Edit', 'Editar') : tr('View', 'Ver')}
                     </button>
@@ -480,18 +497,21 @@ function Timeline({ pt }) {
         pt ? '12 bilhetes vendidos' : '12 tickets sold',
         pt ? 'Há 4 horas' : '4 hours ago',
         'TicketDuotone',
+        uzekaMark,
       ],
       [
         pt ? 'Sistema' : 'System',
         pt ? 'Adicionou 1 400 pulseiras dos Serviços' : 'You added 1,400 wristbands from Services',
         pt ? 'Ontem' : 'Yesterday',
         'FolderOpenDuotone',
+        uzekaMark,
       ],
       [
         'José Diego',
         pt ? 'José recebeu a função de porta' : 'José was given the Door role',
         pt ? 'Ontem' : 'Yesterday',
         'Plus',
+        art.Frame1000005476,
       ],
     ],
     [
@@ -531,12 +551,12 @@ function Timeline({ pt }) {
           ))}
         </span>
       </h3>
-      {entries[tab].map(([name, desc, time, symbol], i) => (
+      {entries[tab].map(([name, desc, time, symbol, avatar], i) => (
         <article key={i}>
-          {!tab ? (
-            <img src={i > 0 ? art.Frame1000005476 : art.Frame2147226396} alt="" />
+          {avatar ? (
+            <img src={avatar} alt="" />
           ) : (
-            <i>
+            <i className={!tab ? 'ev-initials' : undefined} style={!tab ? {backgroundImage: 'url(' + art.Frame2147226396 + ')'} : undefined}>
               {name
                 .split(' ')
                 .map((s) => s[0])
@@ -572,11 +592,11 @@ function Overview({ event: e, pt }) {
       <Summary rows={[e]} pt={pt} />
       <div className="ev-charts">
         <div>
-          <section className="ev-card">
+          <section className="ev-card ev-sales-card">
             <h3>{pt ? 'Vendas por tipo de bilhete' : 'Sales by ticket type'}</h3>
             <div className={'ev-breakdown ' + (e.id === 'festival' ? 'festival' : '')}>
               {e.id === 'festival' && (
-                <div className="ev-ring">
+                <div className="ev-ring" aria-hidden="true">
                   {['Ellipse2', 'Ellipse3', 'Ellipse6', 'Ellipse5', 'Line6', 'Line13', 'Line13'].map(
                     (k, i) => (
                       <img key={i} src={art[k]} alt="" />
@@ -627,10 +647,232 @@ function Overlay({ children, close, pt, preview = false }) {
     </dialog>
   );
 }
-function TicketDrawer({ ticket, event, pt, close, save }) {
+function TicketForm({ ticket, pt, save, lockedFree }) {
   const tr = (a, b) => (pt ? b : a);
-  const [tab, setTab] = useState(0),
-    [editing, edit] = useState(false);
+  const [free, setFree] = useState(lockedFree || ticket.type === 'free' || ticket.price === 0);
+  const [error, setError] = useState('');
+  function apply(ev) {
+    ev.preventDefault();
+    const v = Object.fromEntries(new FormData(ev.currentTarget));
+    const next = { ...ticket, ...v, type: free ? 'free' : 'paid', price: free ? 0 : +v.price, qty: +v.qty };
+    if (!next.name.trim()) return setError(tr('Enter a ticket name', 'Indique o nome do bilhete'));
+    if (next.salesStart !== ticket.salesStart) next.salesStartTime = '';
+    if (next.salesEnd !== ticket.salesEnd) next.salesEndTime = '';
+    const message = ticketError(next, pt);
+    if (message) return setError(message);
+    save(next);
+  }
+  const input = (label, key, type, props = {}) => (
+    <label>
+      {label} {props.required ? '*' : tr('(Optional)', '(Opcional)')}
+      <input type={type} name={key} defaultValue={ticket[key] ?? ''} {...props} />
+    </label>
+  );
+  return (
+    <form onSubmit={apply} className="ev-form" onChange={() => setError('')}>
+      <div>{tr('Ticket Type', 'Tipo de bilhete')} *</div>
+      <div className="ce-segment">
+        {[true, false].map((f) => (
+          <button
+            key={String(f)}
+            type="button"
+            disabled={!f && lockedFree}
+            className={free === f ? 'selected' : ''}
+            onClick={() => setFree(f)}
+          >
+            {f ? tr('Free', 'Grátis') : tr('Paid', 'Pago')}
+          </button>
+        ))}
+      </div>
+      {input(tr('Ticket Name', 'Nome do bilhete'), 'name', 'text', { required: true, maxLength: 80 })}
+      <div className="ce-columns">
+        <label>
+          {tr('Price', 'Preço')} *
+          <span className="ev-price">
+            <input
+              type="number"
+              key={String(free)}
+              name="price"
+              disabled={free}
+              required
+              min="0"
+              step="0.01"
+              defaultValue={free ? 0 : ticket.price}
+            />
+            <span>{ticket.currency || 'Kz'}</span>
+          </span>
+        </label>
+        {input(tr('Quantity', 'Quantidade'), 'qty', 'number', {
+          required: true,
+          min: Math.max(1, ticket.sold),
+        })}
+        {input(tr('Sales Begin', 'Início das vendas'), 'salesStart', 'date')}
+        {input(tr('Sales End', 'Fim das vendas'), 'salesEnd', 'date')}
+      </div>
+      <SalesNotice pt={pt} />
+      <div className="ce-columns">
+        {input(tr('Maximum per order', 'Máximo por compra'), 'max', 'number', { min: 1 })}
+        {input(tr('People per ticket', 'Pessoas por bilhete'), 'participants', 'number', {
+          required: true,
+          min: 1,
+          defaultValue: ticket.participants || 1,
+        })}
+      </div>
+      {error && (
+        <p className="ce-error" role="alert">
+          {error}
+        </p>
+      )}
+      <footer className="ev-bottom">
+        <button>{tr('Save', 'Guardar')}</button>
+      </footer>
+    </form>
+  );
+}
+function Attendees({ ticket, pt }) {
+  const tr = (a, b) => (pt ? b : a);
+  const names = [
+    'Ana Manuel',
+    'Joel Mateus',
+    'Marta André',
+    'Daniel Costa',
+    'Lúcia Gomes',
+    'Sofia Miguel',
+    'Paulo João',
+    'Eva Fernandes',
+  ].slice(0, ticket.sold);
+  const code = ticket.name
+    .split(' ')
+    .map((s) => s[0])
+    .join('')
+    .toUpperCase();
+  const [send, setSend] = useState(false);
+  const [result, setResult] = useState('');
+  return (
+    <>
+      <h2>{tr('Attendees', 'Participantes')}</h2>
+      <p>
+        {tr('View ticket holders and their ticket status.', 'Veja os participantes e o estado dos bilhetes.')}
+      </p>
+      {send ? (
+        <form
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            setResult(
+              tr('Preview only. No tickets were sent.', 'Pré-visualização. Nenhum bilhete foi enviado.'),
+            );
+            setSend(false);
+          }}
+        >
+          <label>
+            Email *<input type="email" required />
+          </label>
+          <label>
+            {tr('Quantity', 'Quantidade')} *
+            <input required type="number" min={1} max={ticket.qty - ticket.sold} defaultValue={1} />
+          </label>
+          <button type="button" onClick={() => setSend(false)}>
+            {tr('Cancel', 'Cancelar')}
+          </button>
+          <footer className="ev-bottom">
+            <button>{tr('Simulate sending', 'Simular envio')}</button>
+          </footer>
+        </form>
+      ) : (
+        <>
+          {result && <p role="status">{result}</p>}
+          <section className="ev-card ev-guests">
+            <h3>
+              {tr('ATTENDEE LIST', 'LISTA DE PARTICIPANTES')}
+              {names.length > 0 && <small>{tr('Sample data', 'Exemplo')}</small>}
+            </h3>
+            <div>
+              {tr('Attendee', 'Participante')}
+              <span>{tr('Ticket status', 'Estado')}</span>
+            </div>
+            {names.map((name, i) => (
+              <div key={name}>
+                <span>
+                  <b>{name}</b>
+                  {code}-{String(ticket.sold - i).padStart(4, '0')}
+                </span>
+                {i % 4 === 2 ? (
+                  <span className="ev-chip paused">{tr('Pending', 'Pendente')}</span>
+                ) : (
+                  <span className="ev-chip sale">{tr('Confirmed', 'Confirmado')}</span>
+                )}
+              </div>
+            ))}
+            <div>
+              {names.length
+                ? tr('Showing ' + names.length + ' sample records', names.length + ' registos de exemplo')
+                : tr('No attendees', 'Sem participantes')}
+            </div>
+          </section>
+          <footer className="ev-bottom">
+            <button
+              disabled={ticket.sold >= ticket.qty}
+              onClick={() => {
+                setResult('');
+                setSend(true);
+              }}
+            >
+              {tr('Send Tickets', 'Enviar bilhetes')}
+            </button>
+          </footer>
+        </>
+      )}
+    </>
+  );
+}
+function TicketLog({ pt, ticket, event }) {
+  const [filter, setFilter] = useState(0);
+  const labels = pt ? ['Atividade', 'Edições', 'Criação'] : ['All activity', 'Edits', 'Creation'];
+  const history = [
+    ...(ticket.history || []),
+    ...(event.sample ? [{ name: 'Ben Anyan', type: 1 }] : []),
+    { name: event.sample ? 'Ben Anyan' : 'Prince', type: 2 },
+  ];
+  return (
+    <section className="ev-card ev-timeline">
+      <h3>
+        {pt ? 'Histórico de atividade' : 'Activity Timeline'}
+        <span>
+          {labels.map((l, i) => (
+            <button key={l} aria-pressed={filter === i} onClick={() => setFilter(i)}>
+              {l}
+            </button>
+          ))}
+        </span>
+      </h3>
+      {history
+        .filter((r) => !filter || r.type === filter)
+        .map(({ name, type, when }, i) => (
+          <article key={i}>
+            <i>{name === 'Prince' ? 'EP' : 'BA'}</i>
+            <div>
+              <b>{name}</b>
+              <p>
+                {type === 1
+                  ? pt
+                    ? 'Configuração editada'
+                    : 'Ticket setup edited'
+                  : pt
+                    ? 'Tipo de bilhete criado'
+                    : 'Ticket type created'}
+              </p>
+            </div>
+            <time>{when || (event.sample ? (pt ? 'Há 3 sem.' : '3w ago') : '')}</time>
+          </article>
+        ))}
+      {filter === 1 && history.length === 1 && <p>{pt ? 'Sem edições' : 'No edits'}</p>}
+    </section>
+  );
+}
+function TicketDrawer({ ticket, event, pt, close, save, startEditing, initialTab }) {
+  const tr = (a, b) => (pt ? b : a);
+  const [tab, setTab] = useState(initialTab ?? 0),
+    [editing, edit] = useState(startEditing);
   const labels = pt ? ['Geral', 'Participantes', 'Histórico'] : ['General', 'Attendees', 'Activity Logs'];
   const fields = [
     [tr('Ticket name', 'Nome do bilhete'), ticket.name, 'UserSquareDuotone'],
@@ -646,39 +888,31 @@ function TicketDrawer({ ticket, event, pt, close, save }) {
   ];
   return (
     <Overlay close={close} pt={pt}>
-      <button className="ev-x ev-edit" aria-label={tr('Edit', 'Editar')} onClick={() => edit(!editing)}>
-        {icon('PencilLine', 16)}
-      </button>
-      <h2>{ticket.name}</h2>
-      <p>
-        {event.name} <Chip row={ticket} pt={pt} />
-      </p>
       {editing ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const values = Object.fromEntries(new FormData(e.currentTarget));
-            save({ ...ticket, ...values, price: +values.price, qty: +values.qty });
-            edit(false);
-          }}
-        >
-          {['name', 'price', 'qty'].map((key, i) => (
-            <label key={key}>
-              {fields[i][0]} *
-              <input
-                name={key}
-                required
-                defaultValue={ticket[key]}
-                type={i ? 'number' : 'text'}
-                min={i === 2 ? Math.max(1, ticket.sold) : 0}
-                step={i === 1 ? '0.01' : 1}
-              />
-            </label>
-          ))}
-          <button className="overview-create">{tr('Save', 'Guardar')}</button>
-        </form>
+        <>
+          <h2>
+            {tr('Edit', 'Editar')} {ticket.name}
+          </h2>
+          <TicketForm
+            pt={pt}
+            lockedFree={event.nature === 'free'}
+            ticket={ticket}
+            save={(next) => {
+              save(next);
+              edit(false);
+              setTab(0);
+            }}
+          />
+        </>
       ) : (
         <>
+          <button className="ev-x ev-edit" aria-label={tr('Edit', 'Editar')} onClick={() => edit(true)}>
+            {icon('PencilLine', 16)}
+          </button>
+          <h2>{ticket.name}</h2>
+          <p>
+            {icon('CalendarCheck')} {event.name} <Chip row={ticket} pt={pt} />
+          </p>
           <nav>
             {labels.map((l, i) => (
               <button key={l} aria-pressed={i === tab} onClick={() => setTab(i)}>
@@ -716,53 +950,19 @@ function TicketDrawer({ ticket, event, pt, close, save }) {
                   {tr('Created by', 'Criado por')}
                   <b>{event.sample ? 'Ben Anyan' : 'Prince'}</b>
                 </p>
+                {(event.sample || ticket.history?.length > 0) && (
+                  <p>
+                    {icon('UsersDuotone')}
+                    {tr('Last edit', 'Última edição')}
+                    <b>{ticket.history?.[0]?.name || 'Ben Anyan'}</b>
+                  </p>
+                )}
               </section>
             </>
+          ) : tab === 1 ? (
+            <Attendees pt={pt} ticket={ticket} />
           ) : (
-            <section className="ev-card">
-              <h3>{labels[tab]}</h3>
-              {tab === 1 ? (
-                <>
-                  {ticket.sold > 0 ? (
-                    <>
-                      <p>{tr('Sample data', 'Dados de exemplo')}</p>
-                      {[
-                        'Ana Manuel',
-                        'Joel Mateus',
-                        'Marta André',
-                        'Daniel Costa',
-                        'Lúcia Gomes',
-                        'Sofia Miguel',
-                        'Paulo João',
-                        'Eva Fernandes',
-                      ]
-                        .slice(0, ticket.sold)
-                        .map((name, i) => (
-                          <p key={name}>
-                            {name} · {ticket.sold - i}
-                            <b>{i % 4 === 2 ? tr('Pending', 'Pendente') : tr('Confirmed', 'Confirmado')}</b>
-                          </p>
-                        ))}
-                    </>
-                  ) : (
-                    <p>{tr('No attendees', 'Sem participantes')}</p>
-                  )}
-                </>
-              ) : (
-                <>
-                  {ticket.edited && (
-                    <p>
-                      {tr('Ticket setup edited', 'Bilhete editado')}
-                      <b>Prince</b>
-                    </p>
-                  )}
-                  <p>
-                    {tr('Ticket type created', 'Tipo criado')}
-                    <b>{event.sample ? 'Ben Anyan' : 'Prince'}</b>
-                  </p>
-                </>
-              )}
-            </section>
+            <TicketLog pt={pt} ticket={ticket} event={event} />
           )}
         </>
       )}
@@ -781,7 +981,12 @@ function Preview({ event, organization, pt }) {
 }
 export function EventLink({ id }) {
   const sample = examples.find((e) => e.id === id);
-  const stored = JSON.parse(localStorage.getItem('event-preview-' + id) || 'null');
+  let stored;
+  try {
+    stored = JSON.parse(localStorage.getItem('event-preview-' + id) || 'null');
+  } catch {
+    /* Storage may be disabled. */
+  }
   return (
     <div className="ev-public">
       {sample || stored ? (
@@ -825,12 +1030,21 @@ function EditEvent({ event, pt, close, save }) {
     </Overlay>
   );
 }
-function Details({ event: e, pt, back, change, organization }) {
+function Details({ event: e, pt, back, change, organization, initialView, onGuideScreen }) {
   const tr = (a, b) => (pt ? b : a);
-  const [tab, setTab] = useState(0),
-    [panel, setPanel] = useState(e.status === 'draft' ? 'edit-event' : null),
+  const ticketTab = ['general','attendees','logs'].indexOf(initialView);
+  const showTicket = ticketTab >= 0 || initialView === 'edit';
+  const [tab, setTab] = useState(showTicket || initialView==='tickets' ? 1 : 0),
+    [panel, setPanel] = useState(() => {
+      if (initialView==='preview') return 'preview';
+      if (showTicket) return {ticketId:e.tickets[0]?.id,editing:initialView==='edit',initialTab:Math.max(ticketTab,0)};
+      return e.status === 'draft' && e.sample ? 'edit-event' : null;
+    }),
     [notice, setNotice] = useState('');
-  const ticket = e.tickets.find((t) => t.id === panel);
+  useEffect(()=>{
+    if (!panel) onGuideScreen?.(['event-overview','event-tickets'][tab] || '');
+  },[tab,panel,onGuideScreen]);
+  const ticket = e.tickets.find((t) => t.id === panel?.ticketId);
   const url = location.href.split('#')[0] + '#event/' + e.id;
   function cache() {
     try {
@@ -870,7 +1084,15 @@ function Details({ event: e, pt, back, change, organization }) {
         frequency,
         extraDates,
         nature,
-        tickets,
+        tickets: tickets.map(({ id, name, description, price, qty, max, currency }) => ({
+          id,
+          name,
+          description,
+          price,
+          qty,
+          max,
+          currency,
+        })),
       };
       localStorage.setItem('event-preview-' + e.id, JSON.stringify({ event, pt, organization }));
     } catch {
@@ -907,13 +1129,20 @@ function Details({ event: e, pt, back, change, organization }) {
             {e.name} <Chip row={e} pt={pt} />
           </h1>
           <div className="ev-meta">
-            {icon('CalendarCheck')}
-            {dateLabel(e.date, pt)}
-            {icon('ClockDuotone')}
-            {e.start || '—'} WAT {icon('MapPinLineDuotone')}
-            {[e.venue, e.city].filter(Boolean).join(', ')}
-            {icon('UsersFourDuotone')}
-            {num(e.capacity || e.qty)} {tr('capacity', 'lugares')}
+            <span>
+              {icon('CalendarCheck')} {dateLabel(e.date, pt)}
+            </span>
+            <span>
+              {icon('ClockDuotone')} {e.start || '—'} WAT
+            </span>
+            {(e.venue || e.city) && (
+              <span>
+                {icon('MapPinLineDuotone')} {[e.venue, e.city].filter(Boolean).join(', ')}
+              </span>
+            )}
+            <span>
+              {icon('UsersFourDuotone')} {num(e.capacity || e.qty)} {tr('capacity', 'lugares')}
+            </span>
           </div>
         </div>
         <div className="ev-actions">
@@ -961,7 +1190,12 @@ function Details({ event: e, pt, back, change, organization }) {
       ) : tab === 1 ? (
         <>
           <Summary types rows={e.tickets} pt={pt} />
-          <Listing types pt={pt} rows={e.tickets} open={(t) => setPanel(t.id)} />
+          <Listing
+            types
+            pt={pt}
+            rows={e.tickets}
+            open={(t, editing = false) => setPanel({ ticketId: t.id, editing })}
+          />
         </>
       ) : null}
       {panel === 'edit-event' && <EditEvent event={e} pt={pt} close={() => setPanel(null)} save={change} />}
@@ -972,19 +1206,39 @@ function Details({ event: e, pt, back, change, organization }) {
       )}
       {ticket && (
         <TicketDrawer
+          startEditing={panel.editing} initialTab={panel.initialTab}
           pt={pt}
           event={e}
           ticket={ticket}
           close={() => setPanel(null)}
           save={(next) =>
-            change({ tickets: e.tickets.map((t) => (t === ticket ? { ...next, edited: true } : t)) })
+            change({
+              tickets: e.tickets.map((t) =>
+                t === ticket
+                  ? {
+                      ...next,
+                      history: [
+                        {
+                          type: 1,
+                          name: 'Prince',
+                          when: new Date().toLocaleTimeString(pt ? 'pt-PT' : 'en-GB', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          }),
+                        },
+                        ...(t.history || []),
+                      ],
+                    }
+                  : t,
+              ),
+            })
           }
         />
       )}
     </section>
   );
 }
-export default function EventsPage({ active, work, pt, open, selected, resume, update, organization }) {
+export default function EventsPage({ active, work, pt, open, selected, resume, update, organization, initialView, onGuideScreen }) {
   const [period, setPeriod] = useState('all');
   const rows = [
     ...(work.event?.status === 'draft' ? [{ ...work.event, id: 'draft' }] : []),
@@ -1005,6 +1259,7 @@ export default function EventsPage({ active, work, pt, open, selected, resume, u
       {event ? (
         <Details
           key={event.id}
+          initialView={initialView} onGuideScreen={onGuideScreen}
           event={event}
           pt={pt}
           organization={organization}
